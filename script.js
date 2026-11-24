@@ -65,14 +65,6 @@ const profile = {
   // Set `upcoming: true` to show a small "upcoming" badge.
   experiences: [
     {
-      // Kept deliberately short: just the one line about what the work is.
-      role: "Product & GTM Intern",
-      organization: "InPlay Global",
-      location: "Chicago, IL",
-      period: "August 2026 – September 2026",
-      notes: ["Working on a performance-backed securities exchange."],
-    },
-    {
       role: "M&A Product Intern",
       organization: "AJ Gallagher & Co.",
       location: "Rolling Meadows, IL",
