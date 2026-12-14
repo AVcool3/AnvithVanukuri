@@ -200,7 +200,7 @@ h1 {
 }
 
 .typewriter-line strong {
-  min-width: 13.5rem;
+  min-width: 24ch;
   color: #e0f2fe;
   font-weight: 800;
   text-align: left;
@@ -513,7 +513,367 @@ h3 {
   text-align: center;
 }
 
+/* ───────────── New sections (v2) ───────────── */
+
+/* Keep every section's eyebrow in the accent color
+   (.section-heading p would otherwise turn it gray) */
+.section-heading .eyebrow {
+  color: var(--accent);
+}
+
+/* Gives paragraphs in multi-paragraph copy blocks some breathing room */
+.section-copy p {
+  margin-bottom: 1rem;
+}
+
+/* Shared "meta row": small text on the left, tag on the right */
+.book-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.book-top .tag {
+  flex-shrink: 0;
+}
+
+/* ── Bookshelf ── */
+.book-card .book-idea {
+  margin-bottom: 0.75rem;
+}
+
+.book-card .book-take {
+  margin-top: auto;
+  margin-bottom: 0;
+  border-left: 2px solid var(--accent);
+  color: var(--text);
+  font-style: italic;
+  padding-left: 0.8rem;
+}
+
+/* Featured book (the Gita) spans two columns */
+.book-card.is-featured {
+  grid-column: span 2;
+  background:
+    radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 18rem),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+}
+
+.book-card.is-featured h3 {
+  font-size: 1.7rem;
+}
+
+.book-card.is-featured .book-idea {
+  font-size: 1.1rem;
+}
+
+/* ── Papers ── */
+.paper-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.paper-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 2rem;
+}
+
+.paper-source .button {
+  margin-top: 0.5rem;
+}
+
+.paper-label {
+  margin-bottom: 0.2rem !important;
+  color: var(--accent) !important;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.paper-question {
+  color: var(--text) !important;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.paper-take {
+  margin-bottom: 0 !important;
+}
+
+/* ── Markets ── */
+.market-intro {
+  margin-bottom: 2.5rem;
+}
+
+.thesis {
+  margin: 0;
+  border-left: 3px solid var(--accent);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  padding-left: 1.25rem;
+}
+
+.chart-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.pitch-card .button {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* Long / Short / Thesis tags */
+.tag.call-long {
+  border-color: rgba(74, 222, 128, 0.35);
+  background: rgba(74, 222, 128, 0.1);
+  color: #bbf7d0;
+}
+
+.tag.call-short {
+  border-color: rgba(251, 113, 133, 0.35);
+  background: rgba(251, 113, 133, 0.1);
+  color: #fecdd3;
+}
+
+.section-footnote {
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.inline-link {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ── Bar chart ── */
+.chart {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+  box-shadow: var(--shadow);
+  padding: 1.35rem;
+}
+
+.chart h3 {
+  margin-bottom: 0.2rem;
+}
+
+.chart-subtitle {
+  margin-bottom: 1.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Label column + track column; the grid overlay lines up with the track */
+.chart-plot {
+  --label-w: 9.5rem;
+  position: relative;
+}
+
+.chart-grid {
+  position: absolute;
+  top: 0;
+  right: 3.5rem;
+  bottom: 1.6rem;
+  left: var(--label-w);
+  pointer-events: none;
+}
+
+.chart-grid span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.08); /* hairline, recessive */
+}
+
+.chart-row,
+.chart-axis {
+  display: grid;
+  grid-template-columns: var(--label-w) minmax(0, 1fr) 3.5rem;
+  align-items: center;
+}
+
+.chart-row {
+  min-height: 2.6rem;
+  border-radius: 0.6rem;
+  outline: none;
+}
+
+.chart-row.is-active,
+.chart-row:focus-visible {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.chart-label {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding-right: 0.75rem;
+}
+
+.chart-track {
+  position: relative;
+  height: 1.5rem;
+}
+
+/* Bars: 20px thick, square at the baseline, 4px rounded at the data end */
+.chart-bar {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  height: 20px;
+  border-radius: 0 4px 4px 0;
+  background: #64748b; /* headline / context bars: muted slate */
+}
+
+.chart-bar.is-emphasis {
+  background: var(--accent); /* the "what's actually real" bar */
+}
+
+.chart-bar.has-range {
+  border-radius: 0; /* the range segment carries the rounded end */
+}
+
+.chart-bar-range {
+  opacity: 0.45;
+}
+
+.chart-value {
+  position: absolute;
+  top: 50%;
+  margin-left: 0.5rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.chart-tooltip {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  z-index: 2;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: #0b1222;
+  box-shadow: var(--shadow);
+  color: var(--muted);
+  font-size: 0.8rem;
+  padding: 0.35rem 0.6rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chart-tooltip strong {
+  color: var(--text);
+}
+
+.chart-axis {
+  height: 1.6rem;
+}
+
+.chart-axis .chart-track span {
+  position: absolute;
+  top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  transform: translateX(-50%);
+}
+
+.chart-table {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.chart-table summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.chart-table table {
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+}
+
+.chart-table th,
+.chart-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.3rem 1rem 0.3rem 0;
+  text-align: left;
+}
+
+.chart-table th {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chart-source {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+/* ── Work ── */
+.toggle-button {
+  margin-top: 1.5rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.experience-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.experience-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.7rem 0;
+}
+
+.experience-role {
+  font-weight: 700;
+}
+
+.experience-org,
+.experience-period {
+  color: var(--muted);
+}
+
 @media (max-width: 860px) {
+  .paper-card,
+  .chart-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .paper-card {
+    gap: 1rem;
+  }
+
+  .experience-list li {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
   .menu-toggle {
     display: inline-block;
   }
@@ -575,6 +935,19 @@ h3 {
 
   .card-grid {
     grid-template-columns: 1fr;
+  }
+
+  .book-card.is-featured {
+    grid-column: auto;
+  }
+
+  .chart-plot {
+    --label-w: 7rem;
+  }
+
+  /* Narrow screens: label every other tick so the numbers don't collide */
+  .chart-axis .chart-track span:nth-child(even) {
+    display: none;
   }
 
   .contact-links .button,
