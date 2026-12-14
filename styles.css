@@ -1180,6 +1180,36 @@ main {
 /* --------------------------------------------------------------------------
    14. RESPONSIVE
    --------------------------------------------------------------------------- */
+/* Nav: 11 links need ~1180px, so below that they collapse into the dropdown menu. */
+@media (max-width: 1180px) {
+  /* Collapse the nav into a dropdown. */
+  .menu-toggle {
+    display: flex;
+  }
+  .nav-links {
+    position: absolute;
+    top: calc(100% + 0.85rem);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    padding: 0.5rem 0;
+    display: none;
+  }
+  .nav-links.is-open {
+    display: flex;
+  }
+  .nav-links a {
+    padding: 0.7rem 1.25rem;
+    width: 100%;
+  }
+  .nav-links a[aria-current="true"]::after {
+    display: none;
+  }
+}
+
 @media (max-width: 960px) {
   .hero {
     grid-template-columns: 1fr;
@@ -1213,32 +1243,6 @@ main {
 }
 
 @media (max-width: 720px) {
-  /* Collapse the nav into a dropdown. */
-  .menu-toggle {
-    display: flex;
-  }
-  .nav-links {
-    position: absolute;
-    top: calc(100% + 0.85rem);
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    gap: 0;
-    background: var(--bg);
-    border: 1px solid var(--rule);
-    padding: 0.5rem 0;
-    display: none;
-  }
-  .nav-links.is-open {
-    display: flex;
-  }
-  .nav-links a {
-    padding: 0.7rem 1.25rem;
-    width: 100%;
-  }
-  .nav-links a[aria-current="true"]::after {
-    display: none;
-  }
 
   .section-head {
     grid-template-columns: 2.5rem 1fr;

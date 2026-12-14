@@ -63,13 +63,16 @@
 
         <ul id="nav-links" class="nav-links">
           <li><a href="#notes"><small>01</small> Notes</a></li>
-          <li><a href="#now"><small>02</small> Now</a></li>
-          <li><a href="#ledger"><small>03</small> Ledger</a></li>
-          <li><a href="#papers"><small>04</small> Papers</a></li>
-          <li><a href="#transcript"><small>05</small> Transcript</a></li>
-          <li><a href="#margins"><small>06</small> Margins</a></li>
-          <li><a href="#builds"><small>07</small> Builds</a></li>
-          <li><a href="#hello"><small>08</small> Hello</a></li>
+          <li><a href="#shelf"><small>02</small> Shelf</a></li>
+          <li><a href="#questions"><small>03</small> Questions</a></li>
+          <li><a href="#markets"><small>04</small> Markets</a></li>
+          <li><a href="#now"><small>05</small> Now</a></li>
+          <li><a href="#ledger"><small>06</small> Ledger</a></li>
+          <li><a href="#papers"><small>07</small> Papers</a></li>
+          <li><a href="#transcript"><small>08</small> Transcript</a></li>
+          <li><a href="#margins"><small>09</small> Margins</a></li>
+          <li><a href="#builds"><small>10</small> Builds</a></li>
+          <li><a href="#hello"><small>11</small> Hello</a></li>
         </ul>
       </nav>
     </header>
@@ -184,9 +187,58 @@
         </div>
       </section>
 
+
       <!--
         ================================================================
-        02 · NOW (StudioHone)
+        02 · SHELF (books)
+        Same two-column layout as the Transcript: title on the left,
+        the idea that stuck on the right. Data: profile.books.
+        ================================================================
+      -->
+      <section id="shelf" class="section" aria-labelledby="shelf-title">
+        <header class="section-head">
+          <span class="section-index mono">02</span>
+          <h2 id="shelf-title">Shelf</h2>
+          <p class="section-sub">Books that changed how I think, and the idea I kept from each.</p>
+        </header>
+        <dl id="book-list" class="transcript reveal"></dl>
+      </section>
+
+      <!--
+        ================================================================
+        03 · QUESTIONS (philosophy papers)
+        Same numbered rows as Papers: the central question each paper
+        asks, then where I land. Data: profile.readings.
+        ================================================================
+      -->
+      <section id="questions" class="section" aria-labelledby="questions-title">
+        <header class="section-head">
+          <span class="section-index mono">03</span>
+          <h2 id="questions-title">Questions</h2>
+          <p class="section-sub">On dharma and the problem of evil: what each paper asks, and my answer.</p>
+        </header>
+        <ol id="reading-list" class="paper-list"></ol>
+      </section>
+
+      <!--
+        ================================================================
+        04 · MARKETS (pitches & writeups)
+        Same rows as Builds. The subtitle is the thesis that ties the
+        pitches together. Data: profile.markets.
+        ================================================================
+      -->
+      <section id="markets" class="section" aria-labelledby="markets-title">
+        <header class="section-head">
+          <span class="section-index mono">04</span>
+          <h2 id="markets-title">Markets</h2>
+          <p id="market-thesis" class="section-sub"></p>
+        </header>
+        <ul id="pitch-list" class="build-list"></ul>
+      </section>
+
+      <!--
+        ================================================================
+        05 · NOW (StudioHone)
         The featured thing I'm building. The graphic is an efficient
         frontier that draws itself as the section scrolls into view
         (script.js animates stroke-dashoffset against scroll position).
@@ -194,7 +246,7 @@
       -->
       <section id="now" class="section" aria-labelledby="now-title">
         <header class="section-head">
-          <span class="section-index mono">02</span>
+          <span class="section-index mono">05</span>
           <h2 id="now-title">Now</h2>
         </header>
 
@@ -203,7 +255,7 @@
             <p class="mono feature-label">
               <a href="https://studiohone.com" target="_blank" rel="noopener noreferrer">studiohone.com</a>
             </p>
-            <h3 class="feature-title">Know your number.</h3>
+            <h3 class="feature-title">From opinion to position.</h3>
             <p>
               StudioHone turns an investment opinion into a disciplined position size. You answer
               a handful of either-or questions to pin down a personal risk-aversion tier, state
@@ -275,7 +327,7 @@
               <g class="frontier-point" data-draw-reveal>
                 <circle class="frontier-point-glow" cx="228" cy="103" r="14" />
                 <circle class="frontier-point-dot" cx="228" cy="103" r="4" />
-                <text class="frontier-label" x="240" y="98">your number</text>
+                <text class="frontier-label" x="240" y="98">your portfolio</text>
               </g>
             </svg>
           </figure>
@@ -284,7 +336,7 @@
 
       <!--
         ================================================================
-        03 · LEDGER (experience)
+        06 · LEDGER (experience)
         A horizontally scrolling track. Each role is a column with its
         dates running down the left edge like a ledger line. Users can
         scroll, drag, use the arrow buttons, or use arrow keys.
@@ -294,7 +346,7 @@
       -->
       <section id="ledger" class="section section--wide" aria-labelledby="ledger-title">
         <header class="section-head">
-          <span class="section-index mono">03</span>
+          <span class="section-index mono">06</span>
           <h2 id="ledger-title">Ledger</h2>
           <p class="section-sub">Roles and involvement, newest first. Scroll sideways.</p>
           <div class="track-controls" aria-hidden="true">
@@ -312,7 +364,7 @@
 
       <!--
         ================================================================
-        04 · PAPERS (publications)
+        07 · PAPERS (publications)
         Numbered list. Each item is a row, not a card. The astronomy
         papers get a small star-chart glyph, the finance one a frontier glyph.
         Data: profile.publications in script.js.
@@ -320,7 +372,7 @@
       -->
       <section id="papers" class="section" aria-labelledby="papers-title">
         <header class="section-head">
-          <span class="section-index mono">04</span>
+          <span class="section-index mono">07</span>
           <h2 id="papers-title">Papers</h2>
           <p class="section-sub">Things I've written down carefully enough to publish.</p>
         </header>
@@ -329,14 +381,14 @@
 
       <!--
         ================================================================
-        05 · TRANSCRIPT (coursework)
+        08 · TRANSCRIPT (coursework)
         A plain two-column list, like a real transcript. Course names in
         serif, one-line notes beside them. Data: profile.courses.
         ================================================================
       -->
       <section id="transcript" class="section" aria-labelledby="transcript-title">
         <header class="section-head">
-          <span class="section-index mono">05</span>
+          <span class="section-index mono">08</span>
           <h2 id="transcript-title">Transcript</h2>
           <p class="section-sub">Selected coursework.</p>
         </header>
@@ -345,30 +397,30 @@
 
       <!--
         ================================================================
-        06 · MARGINS (skills, activities, interests)
-        Three slow-drifting lines of text, like marginalia scribbled
+        09 · MARGINS (skills, activities)
+        Slow-drifting lines of text, like marginalia scribbled
         along the edge of a page. Each line loops. Hover or focus to pause.
-        Data: profile.skills / profile.activities / profile.interests.
+        Data: profile.skills / profile.activities.
         ================================================================
       -->
       <section id="margins" class="section section--wide" aria-labelledby="margins-title">
         <header class="section-head">
-          <span class="section-index mono">06</span>
+          <span class="section-index mono">09</span>
           <h2 id="margins-title">Margins</h2>
-          <p class="section-sub">Tools, involvement, and the things I do when I'm not doing those.</p>
+          <p class="section-sub">Tools and involvement.</p>
         </header>
         <div id="marquee-list" class="marquees"></div>
       </section>
 
       <!--
         ================================================================
-        07 · BUILDS (projects)
+        10 · BUILDS (projects)
         Simple rows with a link to the repo. Data: profile.projects.
         ================================================================
       -->
       <section id="builds" class="section" aria-labelledby="builds-title">
         <header class="section-head">
-          <span class="section-index mono">07</span>
+          <span class="section-index mono">10</span>
           <h2 id="builds-title">Builds</h2>
           <p class="section-sub">Code, mostly in progress.</p>
         </header>
@@ -377,13 +429,13 @@
 
       <!--
         ================================================================
-        08 · HELLO (contact)
+        11 · HELLO (contact)
         One big line and the links. Data: profile.socials.
         ================================================================
       -->
       <section id="hello" class="section section--closing" aria-labelledby="hello-title">
         <header class="section-head">
-          <span class="section-index mono">08</span>
+          <span class="section-index mono">11</span>
           <h2 id="hello-title">Hello</h2>
         </header>
         <div class="closing reveal">

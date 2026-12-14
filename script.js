@@ -31,15 +31,71 @@ const profile = {
   // "01 · Notes". Each string becomes a paragraph.
   about: [
     "I study Mathematical Methods in the Social Sciences and Computer Science at Northwestern. The through-line in what I do is measurement: I started out fitting orbits to double stars with Monte Carlo methods in a community-college physics lab, and I now spend most of my time sizing positions for a student fund, doing diligence on private companies, and building a tool that turns an investor's opinion into a number.",
-    "I like markets because they're a continuous, slightly adversarial measurement problem. I like software because it lets you ship the measurement to someone else. Outside of that: volleyball, pencil sketches of animals, the Chicago Bears, hula-hooping, and a long-running interest in Eastern philosophy.",
+    "Most of the questions I care about outside of that come from Hindu philosophy: what duty asks of you, why people suffer, and whether a good outcome can justify a bad act. I don't think karma alone explains suffering, and I side with Joseph Dowd that Krishna's hardest choices in the Mahabharata make sense once you read him as maximizing dharma.",
+    "Markets raise a similar question for me. When I pitch a stock, I look for the gap between the headline number and what's actually locked in.",
   ],
 
   // The italic note that sits in the margin beside the paragraphs above.
   marginNote:
     "A rough rule I keep coming back to: the interesting part is rarely the model. It's deciding what to measure and how much to trust it.",
 
+  // "02 · Shelf". One row per book. `idea` is what stuck with you;
+  // `take` is an optional personal note shown underneath ("" hides it).
+  books: [
+    { title: "Bhagavad Gita", by: "attributed to Vyasa", theme: "dharma", idea: "Krishna tells Arjuna to do his duty and let go of what the results will be. You owe the world your action, not the outcome you were hoping for.", take: "" },
+    { title: "Inferno", by: "Dante Alighieri · c. 1320", theme: "justice", idea: "In Dante's hell every punishment mirrors its sin. The sin itself becomes permanent; nothing is added from outside.", take: "" },
+    { title: "Caste", by: "Isabel Wilkerson · 2020", theme: "society", idea: "American racism works like a caste system: a hidden ranking that people enforce without ever being told to.", take: "" },
+    { title: "Gang Leader for a Day", by: "Sudhir Venkatesh · 2008", theme: "society", idea: "A sociology student spends years inside a Chicago gang and finds an economy with its own taxes, management, and rules.", take: "" },
+    { title: "The Courage to Be Disliked", by: "Ichiro Kishimi & Fumitake Koga · 2013", theme: "self", idea: "Your past doesn't decide who you are. Being free means accepting that some people won't like you for it.", take: "" },
+    { title: "The Physics of Wall Street", by: "James Owen Weatherall · 2013", theme: "markets", idea: "Physicists' models changed finance. They break when people forget what the models assume.", take: "" },
+    { title: "The Beginning of Infinity", by: "David Deutsch · 2011", theme: "knowledge", idea: "Progress comes from good explanations, ones that are hard to vary, and there's no limit to how far that can go.", take: "" },
+  ],
+
+  // "03 · Questions". Philosophy papers: the central question + your answer.
+  // `take` "" hides "my take"; `url` "" hides the link.
+  readings: [
+    {
+      title: "Maximizing Dharma: Krsna's Consequentialism in the Mahabharata",
+      meta: "Joseph Dowd · 2011",
+      question: "Can Krishna's apparently immoral actions be justified by maximizing dharma?",
+      take: "Yes. I agree with Dowd.",
+      url: "https://philarchive.org/rec/DOWMDK",
+      tags: ["dharma", "consequentialism", "mahabharata"],
+    },
+    {
+      title: "Is the Theory of Karman the Solution to the Problem of Evil?",
+      meta: "Elisa Freschi · 2021",
+      question: "Does karma actually reconcile divine goodness with suffering?",
+      take: "No. Karma alone isn't enough to explain suffering.",
+      url: "https://www.mdpi.com/2077-1444/12/10/862",
+      tags: ["karma", "problem of evil"],
+    },
+    {
+      title: "The Origins of Evil in Hindu Mythology",
+      meta: "Wendy Doniger O'Flaherty · 1976 · book",
+      question: "Where does evil come from in Hindu myth, and why do the texts give so many different answers?",
+      take: "",
+      url: "",
+      tags: ["mythology", "problem of evil"],
+    },
+  ],
+
+  // "04 · Markets". Summarized from github.com/AVcool3/Writeups-Pitches.
+  // `thesis` is the line under the heading; each pitch is one row.
+  markets: {
+    thesis: "I look for the gap between the headline and what's actually locked in. Shorts: the headline is bigger than what's firm. Longs: companies that own the whole system their customers depend on.",
+    pitches: [
+      { title: "Anthropic's IPO isn't the neocloud windfall it looks like", description: "About $206B of Anthropic's compute commitments are with GPU clouds, but only about $6B is firm. The better trade is Anthropic itself.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/writeups/2026-11-27_Anthropic_IPO_Neocloud", tags: ["writeup", "nov 2026"] },
+      { title: "CoreWeave (CRWV)", description: "The largest neocloud, but it rents its data centers, depends on a few customers, and carries $47.5B of debt.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/pitches/2026-11_CRWV_CoreWeave", tags: ["short", "nov 2026"] },
+      { title: "Stellantis (STLA)", description: "North American demand is weaker than it looks. Shipments went to dealer lots and rental fleets, not retail buyers.", url: "https://github.com/AVcool3/Writeups-Pitches", tags: ["short", "nov 2026"] },
+      { title: "Credo Technology (CRDO)", description: "Hyperscalers buy uptime, not copper. Credo owns the whole link, so its ~90% share and 68% gross margin hold.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/pitches/2026-11-08_CRDO_Credo_Long", tags: ["long", "nov 2026"] },
+      { title: "Corteva (CTVA)", description: "Better farming conditions speed up revenue growth, and the seed / crop protection split shields seed from herbicide litigation.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/pitches/2026-09-20_CTVA_Corteva_Long", tags: ["long", "sep 2026"] },
+      { title: "Figma (FIG)", description: "Down ~80% on AI fears, but switching costs and its role as the system of design defend it.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/pitches/2026-08_FIG_Figma_Long", tags: ["long", "aug 2026"] },
+    ],
+  },
+
   // Links. `hero: true` shows the link under the hero statement.
-  // Everything here also appears in the "08 · Hello" contact list.
+  // Everything here also appears in the "11 · Hello" contact list.
   socials: [
     { label: "Email", handle: "AnvithV@u.northwestern.edu", url: "mailto:AnvithV@u.northwestern.edu", hero: true },
     { label: "LinkedIn", handle: "anvith-vanukuri", url: "https://www.linkedin.com/in/anvith-vanukuri/", hero: true },
@@ -47,7 +103,7 @@ const profile = {
     { label: "Instagram", handle: "anvithv31", url: "https://www.instagram.com/anvithv31/", hero: false },
   ],
 
-  // "05 · Transcript". Listed most recent first. `note` is the one-line description,
+  // "08 · Transcript". Listed most recent first. `note` is the one-line description,
   // `tags` is the small mono line beneath it.
   courses: [
     { title: "Data Structures and Algorithms", note: "Core data structures, algorithm design and analysis, and asymptotic complexity.", tags: ["algorithms", "complexity", "implementation"] },
@@ -60,7 +116,7 @@ const profile = {
     { title: "Spanish", note: "Conversational Spanish coursework supporting communication across cultures and teams.", tags: ["spanish", "communication", "culture"] },
   ],
 
-  // "03 · Ledger". Order here doesn't matter — the renderer sorts by `period`
+  // "06 · Ledger". Order here doesn't matter — the renderer sorts by `period`
   // (newest first) by reading the first "Month YYYY" in the string.
   // Set `upcoming: true` to show a small "upcoming" badge.
   experiences: [
@@ -148,7 +204,7 @@ const profile = {
     },
   ],
 
-  // "04 · Papers". Sorted newest first by `period`. `glyph` picks the small drawing
+  // "07 · Papers". Sorted newest first by `period`. `glyph` picks the small drawing
   // on the right: "stars" or "frontier".
   publications: [
     {
@@ -186,12 +242,11 @@ const profile = {
     },
   ],
 
-  // "06 · Margins". Three lines of slowly drifting text.
+  // "09 · Margins". Two lines of slowly drifting text.
   skills: ["Financial valuation", "Market research", "Data visualization", "FactSet", "Grata", "Tableau", "Figma", "Attio", "R", "STAN", "Python", "Microsoft Office", "Telugu", "Spanish (conversational)"],
   activities: ["NUIBC Early Insights Program", "Data Science & Analytics", "LEND Evanston", "Intramural volleyball", "Phi Kappa Psi"],
-  interests: ["FinTech", "Prediction markets", "AI", "Financial services", "Volleyball", "Animal pencil sketching", "Chicago Bears", "Hula-hooping", "ORod", "Eastern philosophy"],
 
-  // "07 · Builds".
+  // "10 · Builds".
   projects: [
     {
       title: "StudioHone",
@@ -297,7 +352,83 @@ function renderNotes() {
   byId("margin-note-text").textContent = profile.marginNote;
 }
 
-/** 03 · Ledger: horizontal experience track, newest -> oldest. */
+/** 02 · Shelf: books, in the Transcript's two-column rows. */
+function renderShelf() {
+  const list = byId("book-list");
+
+  profile.books.forEach((book, i) => {
+    list.append(
+      el(
+        "div",
+        { className: "transcript-row" },
+        el("span", { className: "mono transcript-num" }, pad2(i + 1)),
+        el("dt", {}, book.title),
+        el(
+          "dd",
+          {},
+          book.idea,
+          book.take && el("em", {}, ` ${book.take}`),
+          el("small", {}, `${book.by} · ${book.theme}`),
+        ),
+      ),
+    );
+  });
+}
+
+/** 03 · Questions: philosophy papers, in the Papers list's numbered rows. */
+function renderQuestions() {
+  const list = byId("reading-list");
+
+  profile.readings.forEach((r, i) => {
+    const glyph = el("div", { className: "paper-glyph" });
+    glyph.innerHTML = glyphs.wheel;
+
+    list.append(
+      el(
+        "li",
+        { className: "paper reveal" },
+        el("span", { className: "mono paper-num" }, pad2(i + 1)),
+        el(
+          "div",
+          {},
+          el("h3", {}, r.url ? el("a", { href: r.url, ...externalAttrs(r.url) }, r.title) : r.title),
+          el("span", { className: "mono paper-meta" }, r.meta),
+          el("p", {}, r.question),
+          r.take && el("p", {}, el("em", {}, `My take: ${r.take}`)),
+          el("ul", { className: "paper-tags" }, r.tags.map((t) => el("li", {}, t))),
+          r.url && el("a", { className: "paper-link", href: r.url, ...externalAttrs(r.url) }, "read it"),
+        ),
+        glyph,
+      ),
+    );
+  });
+}
+
+/** 04 · Markets: thesis line + pitch rows, in the Builds list's style. */
+function renderMarkets() {
+  byId("market-thesis").textContent = profile.markets.thesis;
+  const list = byId("pitch-list");
+
+  profile.markets.pitches.forEach((pitch, i) => {
+    list.append(
+      el(
+        "li",
+        { className: "build reveal" },
+        el("span", { className: "mono build-num" }, pad2(i + 1)),
+        el(
+          "div",
+          {},
+          el("h3", {}, pitch.title),
+          el("p", {}, pitch.description),
+          el("ul", { className: "build-tags" }, pitch.tags.map((t) => el("li", {}, t))),
+        ),
+        el("a", { className: "build-link", href: pitch.url, ...externalAttrs(pitch.url) }, "read →"),
+      ),
+    );
+  });
+}
+
+/** 06 · Ledger: horizontal experience track, newest -> oldest. */
 function renderLedger() {
   const track = byId("experience-track");
   const sorted = [...profile.experiences].sort((a, b) => periodStart(b.period) - periodStart(a.period));
@@ -330,6 +461,16 @@ function renderLedger() {
  * They're inline strings because they never change; feel free to redraw them.
  */
 const glyphs = {
+  wheel: `
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <ellipse class="glyph-faint" cx="50" cy="50" rx="38" ry="38"/>
+      <ellipse cx="50" cy="50" rx="30" ry="30"/>
+      <line class="glyph-faint" x1="50" y1="20" x2="50" y2="80"/>
+      <line class="glyph-faint" x1="20" y1="50" x2="80" y2="50"/>
+      <line class="glyph-faint" x1="29" y1="29" x2="71" y2="71"/>
+      <line class="glyph-faint" x1="71" y1="29" x2="29" y2="71"/>
+      <circle class="glyph-ember" cx="50" cy="50" r="3"/>
+    </svg>`,
   stars: `
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <ellipse class="glyph-faint" cx="50" cy="50" rx="38" ry="22" transform="rotate(-25 50 50)" stroke-dasharray="2 3"/>
@@ -355,7 +496,7 @@ const glyphs = {
     </svg>`,
 };
 
-/** 04 · Papers, newest first. */
+/** 07 · Papers, newest first. */
 function renderPapers() {
   const list = byId("publication-list");
   const sorted = [...profile.publications].sort((a, b) => periodStart(b.period) - periodStart(a.period));
@@ -385,7 +526,7 @@ function renderPapers() {
 }
 
 /**
- * 05 · Transcript. Each course = one row in a <dl>.
+ * 08 · Transcript. Each course = one row in a <dl>.
  * Note: rows use `display: contents` in CSS so they can't carry the .reveal
  * class themselves (an element with no box never "enters the viewport").
  * The whole <dl> reveals at once instead — see #course-list in index.html.
@@ -407,7 +548,7 @@ function renderTranscript() {
 }
 
 /**
- * 06 · Margins: three marquee lines.
+ * 09 · Margins: marquee lines.
  * Each line duplicates its list so the CSS translateX(-50%) loop is seamless.
  * Speed is proportional to the number of items so all three drift at a similar pace.
  */
@@ -416,7 +557,6 @@ function renderMargins() {
   const groups = [
     { label: "tools", items: profile.skills },
     { label: "involvement", items: profile.activities },
-    { label: "otherwise", items: profile.interests },
   ];
 
   groups.forEach((group) => {
@@ -432,7 +572,7 @@ function renderMargins() {
   });
 }
 
-/** 07 · Builds. */
+/** 10 · Builds. */
 function renderBuilds() {
   const list = byId("project-list");
 
@@ -455,7 +595,7 @@ function renderBuilds() {
   });
 }
 
-/** 08 · Hello: every social as "label — handle". */
+/** 11 · Hello: every social as "label — handle". */
 function renderHello() {
   const list = byId("contact-links");
   profile.socials.forEach((s) => {
@@ -743,6 +883,9 @@ function setupStarfield() {
    ========================================================================== */
 renderHero();
 renderNotes();
+renderShelf();
+renderQuestions();
+renderMarkets();
 renderLedger();
 renderPapers();
 renderTranscript();
