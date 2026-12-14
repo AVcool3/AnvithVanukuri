@@ -1,10 +1,24 @@
 # AGENTS.md
 
-React + Vite personal site. Content is in `src/data/*.js`, sections in `src/components/*.jsx`,
-page order in `src/App.jsx`, styles in `src/styles.css`, static files in `public/`.
+## Cursor Cloud specific instructions
 
-- Install: `npm install`
-- Dev server: `npm run dev`
-- Production build (also the only check): `npm run build`, output in `dist/`
+This repository is a fully static personal portfolio website. There is no package
+manager, build step, dependency manifest, lint config, or test suite — it is just
+`index.html`, `styles.css`, `script.js`, and the `assets/` directory.
 
-No lint config or test suite. Deployed to GitHub Pages by `.github/workflows/deploy.yml`.
+### Running the site (development)
+
+Serve the directory with any static file server and open it in a browser. The page
+content in the Coursework, Experience, Publications, and Projects sections is injected at runtime by
+`script.js`, so opening the file via `file://` works, but serving over HTTP is preferred:
+
+```
+python3 -m http.server 8000
+```
+
+Then visit `http://localhost:8000/index.html`.
+
+### Lint / test / build
+
+There are none. There is nothing to install, build, or test. Editing content is done
+directly in the `profile` object near the top of `script.js` (see `README.md`).

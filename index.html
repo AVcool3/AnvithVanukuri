@@ -5,20 +5,187 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Anvith Vanukuri: books, papers, and ideas I keep coming back to, from the Bhagavad Gita to markets."
+      content="Personal portfolio website for Anvith Vanukuri, a Northwestern student focused on FinTech, AI, financial services, and technology."
     />
-    <title>Anvith Vanukuri</title>
-    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <title>Anvith Vanukuri | Personal Website</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <!-- React mounts the whole site here (see src/main.jsx) -->
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <header class="site-header">
+      <nav class="nav" aria-label="Primary navigation">
+        <a class="logo" href="#home" aria-label="Anvith Vanukuri home">AV</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+          <span class="sr-only">Toggle navigation</span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <ul id="nav-links" class="nav-links">
+          <li><a href="#about">About</a></li>
+          <li><a href="#studiohone">StudioHone</a></li>
+          <li><a href="#coursework">Coursework</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#publications">Writing</a></li>
+          <li><a href="#highlights">Skills</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="home">
+      <section class="hero section">
+        <div class="hero-content">
+          <p class="eyebrow">Personal Portfolio</p>
+          <h1>Hi, I'm <span id="profile-name">Anvith Vanukuri</span>.</h1>
+          <button
+            id="typewriter-control"
+            class="typewriter-line"
+            type="button"
+            aria-label="Cycle portfolio focus"
+          >
+            <span class="typewriter-label">Current focus</span>
+            <strong id="typewriter-text" aria-live="polite">FinTech</strong>
+            <span class="typewriter-cursor" aria-hidden="true"></span>
+          </button>
+          <p class="typewriter-hint">Click the pill to rotate through what I am building and exploring.</p>
+          <p id="profile-summary" class="hero-summary">
+            I am a Northwestern University student studying Mathematical Methods in the Social
+            Sciences and Computer Science, with interests across FinTech, AI, financial services, and
+            the technology stack.
+          </p>
+          <div id="hero-actions" class="hero-actions" aria-label="Featured profile links"></div>
+        </div>
+      </section>
+
+      <section id="about" class="section split-section">
+        <div>
+          <p class="eyebrow">About Me</p>
+          <h2>A short introduction</h2>
+        </div>
+        <div class="section-copy">
+          <p id="about-text">
+            I am an aspiring FinTech and AI professional who enjoys building new projects, analyzing
+            markets, and working at the intersection of finance, technology, and data.
+          </p>
+        </div>
+      </section>
+
+      <section id="studiohone" class="section feature-section">
+        <div class="section-heading">
+          <p class="eyebrow">StudioHone</p>
+          <h2>Personalized portfolio optimization</h2>
+          <p>
+            StudioHone turns investment opinions into disciplined position sizes by measuring risk
+            tolerance, translating market views into portfolio weights, and testing ideas safely with
+            paper trading.
+          </p>
+        </div>
+        <div class="feature-panel">
+          <div class="feature-main">
+            <p class="card-meta">studiohone.com</p>
+            <h3>Know your number.</h3>
+            <p>
+              Hone helps investors move from gut-feel sizing to a more rigorous decision process:
+              measure a personal risk-aversion tier, state company-level views, and receive exact
+              buy/sell weights with reasoning for each recommended trade.
+            </p>
+            <a class="button primary" href="https://studiohone.com" target="_blank" rel="noopener noreferrer">
+              Visit StudioHone
+            </a>
+          </div>
+          <div class="feature-list" aria-label="StudioHone highlights">
+            <article class="mini-card">
+              <h3>Risk number</h3>
+              <p>Uses quick either-or choices to estimate a personal risk-aversion parameter.</p>
+            </article>
+            <article class="mini-card">
+              <h3>Investor views</h3>
+              <p>Lets users express beliefs such as a price target, timeframe, and confidence level.</p>
+            </article>
+            <article class="mini-card">
+              <h3>Position sizes</h3>
+              <p>
+                Blends views with market equilibrium to return portfolio weights, trade reasoning,
+                and hedge guidance.
+              </p>
+            </article>
+            <article class="mini-card">
+              <h3>Paper trading only</h3>
+              <p>Runs with demo portfolios or Alpaca paper accounts; it cannot move real funds.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="coursework" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Coursework</p>
+          <h2>Classes I have taken</h2>
+          <p>A focused view of relevant classes, topics, and skills.</p>
+        </div>
+        <div id="course-list" class="card-grid"></div>
+      </section>
+
+      <section id="experience" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Experience</p>
+          <h2>Experience and involvement</h2>
+          <p>Roles, activities, and hands-on learning that shaped how I approach technical work.</p>
+        </div>
+        <div id="experience-list" class="timeline"></div>
+      </section>
+
+      <section id="publications" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Publications & Writing</p>
+          <h2>Publications & Writing</h2>
+          <p>Selected academic papers, research projects, and quantitative writing.</p>
+        </div>
+        <div id="publication-list" class="card-grid publication-grid"></div>
+      </section>
+
+      <section id="highlights" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Skills & Interests</p>
+          <h2>Tools, activities, and interests</h2>
+          <p>Selected skills, campus involvement, and interests pulled from my resume.</p>
+        </div>
+        <div id="highlight-list" class="card-grid"></div>
+      </section>
+
+      <section id="projects" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Projects</p>
+          <h2>Projects</h2>
+          <p>Selected projects, experiments, and extras with links to GitHub where available.</p>
+        </div>
+        <div id="project-list" class="card-grid project-grid"></div>
+      </section>
+
+      <section id="contact" class="section contact-section">
+        <div>
+          <p class="eyebrow">Contact</p>
+          <h2>Let's connect</h2>
+          <p>
+            Reach out by email or connect with me on LinkedIn and Instagram.
+          </p>
+        </div>
+        <div id="contact-links" class="contact-links"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; <span id="current-year"></span> Anvith Vanukuri. Built with HTML, CSS, and JavaScript.</p>
+    </footer>
+
+    <script src="script.js"></script>
   </body>
 </html>

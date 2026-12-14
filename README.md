@@ -1,32 +1,27 @@
-# Anvith Vanukuri: Personal Website
+# Anvith Vanukuri Personal Website
 
-A personal site built with React + Vite. It covers the books, papers and ideas I keep coming back to, more than my résumé.
+A responsive personal portfolio built with HTML, CSS, and JavaScript.
 
-## Run it locally
+## What's included
 
-```bash
-npm install
-npm run dev
-```
+- Social media/contact links
+- Browser-tab favicon logo
+- Interactive hero typewriter line
+- Short about section
+- StudioHone featured product section
+- Coursework highlights
+- Experience timeline
+- Publications and writing highlights
+- Skills, activities, and interests pulled from resume details
+- Project cards that link to GitHub repositories
 
-Then open the URL it prints (usually http://localhost:5173).
+## Customize the site
 
-## Where to edit things
+Most content lives in `script.js` inside the `profile` object.
 
-All the words live in `src/data/`, so you rarely need to touch the components.
-
-| File | What's in it |
-|---|---|
-| `src/data/profile.js` | Name, hero summary, About paragraphs, social links, the questions the hero pill types out |
-| `src/data/books.js` | The bookshelf. Fill in `take` to add your own note to a book. |
-| `src/data/papers.js` | Papers: central question + "My take" |
-| `src/data/markets.js` | Market thesis, the two charts, and the pitch cards |
-| `src/data/work.js` | Research papers and the experience list |
-
-Layout lives in `src/components/` (one file per section), and the page order is in `src/App.jsx`.
-Styles are in `src/styles.css`. Files in `public/` (favicon, PDFs, CNAME) are served as-is.
-
-## Deploying
-
-`.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main`.
-One-time setup: **Settings → Pages → Source → GitHub Actions**.
+1. Update `profile.summary` and `profile.about`.
+2. Update the social links if any profile URLs change.
+3. Update the StudioHone section in `index.html` if the product positioning changes.
+4. Update the course list, experience entries, publications, skills, activities, interests, and project repositories.
+5. Edit `typewriterPhrases` in `script.js` to change the animated hero text.
+6. Open `index.html` in a browser to view the site.
