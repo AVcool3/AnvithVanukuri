@@ -29,6 +29,9 @@
         </button>
         <ul id="nav-links" class="nav-links">
           <li><a href="#about">About</a></li>
+          <li><a href="#books">Books</a></li>
+          <li><a href="#papers">Papers</a></li>
+          <li><a href="#markets">Markets</a></li>
           <li><a href="#studiohone">StudioHone</a></li>
           <li><a href="#coursework">Coursework</a></li>
           <li><a href="#experience">Experience</a></li>
@@ -49,13 +52,13 @@
             id="typewriter-control"
             class="typewriter-line"
             type="button"
-            aria-label="Cycle portfolio focus"
+            aria-label="Next question"
           >
-            <span class="typewriter-label">Current focus</span>
-            <strong id="typewriter-text" aria-live="polite">FinTech</strong>
+            <span class="typewriter-label">Thinking about</span>
+            <strong id="typewriter-text" aria-live="polite">Can a wrong act serve dharma?</strong>
             <span class="typewriter-cursor" aria-hidden="true"></span>
           </button>
-          <p class="typewriter-hint">Click the pill to rotate through what I am building and exploring.</p>
+          <p class="typewriter-hint">Click the pill for the next question I keep coming back to.</p>
           <p id="profile-summary" class="hero-summary">
             I am a Northwestern University student studying Mathematical Methods in the Social
             Sciences and Computer Science, with interests across FinTech, AI, financial services, and
@@ -78,6 +81,36 @@
         </div>
       </section>
 
+      <!-- Bookshelf: cards are filled in from profile.books in script.js -->
+      <section id="books" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Bookshelf</p>
+          <h2>Books that changed how I think</h2>
+          <p>Dharma, hell, caste, a Chicago gang, and the limits of knowledge.</p>
+        </div>
+        <div id="book-list" class="card-grid"></div>
+      </section>
+
+      <!-- Papers: cards are filled in from profile.papers in script.js -->
+      <section id="papers" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Papers</p>
+          <h2>On dharma and the problem of evil</h2>
+          <p>The papers I keep coming back to, the question each one asks, and where I land.</p>
+        </div>
+        <div id="paper-list" class="card-grid publication-grid"></div>
+      </section>
+
+      <!-- Markets: thesis text + pitch cards from profile.markets in script.js -->
+      <section id="markets" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Markets</p>
+          <h2>How I think about markets</h2>
+          <p id="market-thesis"></p>
+        </div>
+        <div id="pitch-list" class="card-grid project-grid"></div>
+      </section>
+
       <section id="studiohone" class="section feature-section">
         <div class="section-heading">
           <p class="eyebrow">StudioHone</p>
@@ -91,7 +124,6 @@
         <div class="feature-panel">
           <div class="feature-main">
             <p class="card-meta">studiohone.com</p>
-            <h3>Know your number.</h3>
             <p>
               Hone helps investors move from gut-feel sizing to a more rigorous decision process:
               measure a personal risk-aversion tier, state company-level views, and receive exact
@@ -154,9 +186,9 @@
 
       <section id="highlights" class="section">
         <div class="section-heading">
-          <p class="eyebrow">Skills & Interests</p>
-          <h2>Tools, activities, and interests</h2>
-          <p>Selected skills, campus involvement, and interests pulled from my resume.</p>
+          <p class="eyebrow">Skills & Activities</p>
+          <h2>Tools and activities</h2>
+          <p>Selected skills and campus involvement.</p>
         </div>
         <div id="highlight-list" class="card-grid"></div>
       </section>
