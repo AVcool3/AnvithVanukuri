@@ -1,0 +1,716 @@
+/* ==========================================================================
+   css/space.css  —  SHARED STYLES FOR THE SPACE VERSION
+   --------------------------------------------------------------------------
+   The "chrome" every planet shares: the canvas, title, floating markers,
+   content panel shell, travel readout and bottom nav.
+   Each planet restyles these (and designs its own panels) in css/planets/<id>.css
+   by hanging rules off  body[data-planet="<id>"].
+
+   Contents (search for the number to jump):
+     0. Tokens (colors, fonts, panel width)   -> change the shared look here
+     1. Page + canvas + mood layer
+     2. Loader
+     3. Top bar
+     4. Title
+     5. Markers (floating labels)
+     6. Panel shell
+     7. Travel readout + hint
+     8. Bottom nav
+     9. Small screens
+    10. Reduced motion
+   ========================================================================== */
+
+/* 0. Tokens ---------------------------------------------------------------- */
+:root {
+  --space: #04050a; /* the dark behind everything */
+  --paper: #efe9dc; /* main text color (the notebook's paper, used as ink here) */
+  --paper-dim: rgba(239, 233, 220, 0.64);
+  --paper-faint: rgba(239, 233, 220, 0.22);
+  --accent: #5fae6a; /* set per planet by js/core.js from the planet's theme */
+
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "Newsreader", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+body {
+  /* Width of the side panel on wide screens. A planet can override this. */
+  --panel-w: min(46vw, 42rem);
+}
+
+/* 1. Page + canvas + mood layer -------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden; /* no page scroll: the planets are the page */
+  background: var(--space);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.space {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none; /* we handle drags and pinches ourselves */
+  cursor: grab;
+}
+.space:active {
+  cursor: grabbing;
+}
+
+/* Mood layer: a gentle vignette by default. Planets add haze, dust, etc. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(4, 5, 10, 0.55) 100%);
+  transition: opacity 1.2s ease;
+}
+
+/* 2. Loader ---------------------------------------------------------------- */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.2rem;
+  background: var(--space);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.1s ease;
+}
+body.is-loading .loader {
+  opacity: 1;
+}
+.loader-orbit {
+  width: 3.2rem;
+  height: 3.2rem;
+  border: 1px solid var(--paper-faint);
+  border-radius: 50%;
+  position: relative;
+  animation: loader-spin 2.4s linear infinite;
+}
+.loader-orbit::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 3. Top bar --------------------------------------------------------------- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.15rem clamp(1rem, 3vw, 2rem);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  pointer-events: none; /* only the links themselves catch clicks */
+}
+.topbar a {
+  pointer-events: auto;
+  text-decoration: none;
+  color: var(--paper-dim);
+  transition: color 0.3s ease;
+}
+.topbar a:hover {
+  color: var(--paper);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  letter-spacing: 0;
+  color: var(--paper) !important;
+  /* Hidden while the big name is on screen (Earth, nothing open). */
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+body:not([data-planet="earth"]) .wordmark,
+body.has-panel .wordmark,
+body.is-traveling .wordmark {
+  opacity: 1;
+}
+/* The little two-star mark from the notebook version. */
+.wordmark-mark {
+  position: relative;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.wordmark-mark::after {
+  content: "";
+  position: absolute;
+  top: -0.3rem;
+  right: -0.4rem;
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.topbar-links {
+  display: flex;
+  gap: 1.4rem;
+  text-transform: lowercase;
+}
+body.has-panel .topbar-links {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 4. Title ----------------------------------------------------------------- */
+.title {
+  position: fixed;
+  top: clamp(4.2rem, 11vh, 7.5rem);
+  left: 50%;
+  z-index: 15;
+  width: min(92vw, 64rem);
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  transition:
+    opacity 0.7s ease,
+    transform 0.9s var(--ease);
+}
+.title-kicker {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+.title-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(3rem, 9.2vw, 8rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  text-shadow: 0 2px 50px rgba(4, 5, 10, 0.75);
+}
+.title-tagline {
+  max-width: 34rem;
+  margin: 1.1rem auto 0;
+  font-style: italic;
+  font-size: 1.12rem;
+  line-height: 1.45;
+  color: var(--paper-dim);
+  text-shadow: 0 1px 24px rgba(4, 5, 10, 0.9);
+}
+body.is-loading .title,
+body.is-traveling .title,
+body.has-panel .title {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-0.8rem);
+}
+
+/* 5. Markers --------------------------------------------------------------- */
+.markers {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: hidden;
+}
+/* js/core.js moves each marker with transform: translate(x, y); the point it
+   marks is the marker's top-left corner, so children are positioned around that. */
+.marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s 0.45s;
+  will-change: transform;
+}
+.marker.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.45s ease;
+}
+.marker-dot {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(4, 5, 10, 0.45);
+}
+/* A ring that pulses outward so markers catch the eye. */
+.marker-dot::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  animation: marker-pulse 2.6s ease-out infinite;
+}
+@keyframes marker-pulse {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.marker-text {
+  position: absolute;
+  left: 16px;
+  top: -1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  padding: 0.38rem 0.8rem 0.42rem;
+  border: 1px solid var(--paper-faint);
+  border-radius: 0.7rem;
+  background: rgba(6, 8, 14, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease,
+    transform 0.4s var(--ease),
+    opacity 0.3s ease;
+}
+.marker-text strong {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.marker-text small {
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--paper-dim);
+}
+.marker:hover .marker-text,
+.marker:focus-visible .marker-text,
+.marker.is-hover .marker-text {
+  border-color: var(--accent);
+  background: rgba(6, 8, 14, 0.86);
+  transform: translateX(4px);
+}
+.marker.is-open .marker-text {
+  opacity: 0;
+}
+
+/* Markers for the other planets, floating in the sky. */
+.marker--planet .marker-ring {
+  position: absolute;
+  top: -13px;
+  left: -13px;
+  width: 26px;
+  height: 26px;
+  border: 1px dashed var(--paper-faint);
+  border-radius: 50%;
+  transition:
+    border-color 0.3s ease,
+    transform 0.6s var(--ease);
+}
+.marker--planet .marker-text {
+  left: 20px;
+  top: -0.95rem;
+  border-color: transparent;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 0.2rem 0.4rem;
+}
+.marker--planet .marker-text strong {
+  color: var(--paper-dim);
+}
+.marker--planet .marker-text small {
+  font-size: 0.74rem;
+  opacity: 0.7;
+}
+.marker--planet:hover .marker-ring,
+.marker--planet:focus-visible .marker-ring {
+  border-color: var(--paper);
+  transform: scale(1.25) rotate(60deg);
+}
+.marker--planet:hover .marker-text strong {
+  color: var(--paper);
+}
+
+/* 6. Panel shell ------------------------------------------------------------
+   The shell only handles position, sliding in/out and scrolling.
+   Colors, type and layout inside are each planet's own design.            */
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: var(--panel-w);
+  display: flex;
+  flex-direction: column;
+  background: rgba(8, 10, 16, 0.8);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-left: 1px solid var(--paper-faint);
+  transform: translateX(104%);
+  visibility: hidden;
+  transition:
+    transform 0.8s var(--ease),
+    visibility 0s 0.8s;
+}
+.panel:focus {
+  outline: none; /* focus is moved here by script; no ring needed on the whole panel */
+}
+.panel.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.8s var(--ease);
+}
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4.6rem clamp(1.3rem, 3vw, 2.6rem) 3.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-faint) transparent;
+}
+.panel-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 3;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--paper-faint);
+  border-radius: 50%;
+  background: rgba(4, 5, 10, 0.5);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.3s ease,
+    transform 0.4s var(--ease);
+}
+.panel-close:hover {
+  border-color: var(--accent);
+  transform: rotate(90deg);
+}
+
+/* A hotspot can ask for the whole screen with layout: "full". */
+.panel[data-layout="full"] {
+  left: 0;
+  width: 100%;
+  border-left: 0;
+  transform: translateY(3%);
+  opacity: 0;
+  transition:
+    transform 0.8s var(--ease),
+    opacity 0.6s ease,
+    visibility 0s 0.8s;
+}
+.panel[data-layout="full"].is-open {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 0.8s var(--ease),
+    opacity 0.6s ease;
+}
+
+/* 7. Travel readout + hint -------------------------------------------------- */
+.transit {
+  position: fixed;
+  left: 50%;
+  bottom: 24vh;
+  z-index: 25;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+body.is-traveling .transit {
+  opacity: 1;
+}
+.transit-route {
+  font-size: 0.86rem;
+  letter-spacing: 0.34em;
+}
+.transit-km {
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  color: var(--paper-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  position: fixed;
+  left: 50%;
+  bottom: 6.4rem;
+  z-index: 25;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+body.is-loading .hint,
+body.has-interacted .hint,
+body.is-traveling .hint,
+body.has-panel .hint {
+  opacity: 0;
+}
+
+/* 8. Bottom nav -------------------------------------------------------------- */
+.system-nav {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  z-index: 30;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-start;
+  transition:
+    left 0.8s var(--ease),
+    opacity 0.5s ease;
+}
+body.is-loading .system-nav {
+  opacity: 0;
+}
+/* With the side panel open, re-center the nav in the space that's left. */
+body.has-panel .system-nav {
+  left: calc((100vw - var(--panel-w)) / 2);
+}
+.nav-planet {
+  display: grid;
+  justify-items: center;
+  gap: 0.28rem;
+  width: 5.6rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.nav-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  margin: 4px 0 0.25rem;
+  border-radius: 50%;
+  background: var(--dot);
+  opacity: 0.75;
+  transition:
+    transform 0.5s var(--ease),
+    opacity 0.3s ease;
+}
+.nav-dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 1px solid var(--dot);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s var(--ease);
+}
+.nav-name {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+  transition: color 0.3s ease;
+}
+.nav-role {
+  font-style: italic;
+  font-size: 0.78rem;
+  line-height: 1.1;
+  color: var(--paper-dim);
+  opacity: 0.75;
+}
+.nav-planet:hover .nav-name,
+.nav-planet.is-current .nav-name {
+  color: var(--paper);
+}
+.nav-planet:hover .nav-dot {
+  opacity: 1;
+  transform: scale(1.25);
+}
+.nav-planet.is-current .nav-dot {
+  opacity: 1;
+  transform: scale(1.35);
+}
+.nav-planet.is-current .nav-dot::after {
+  opacity: 0.8;
+  transform: none;
+}
+/* The thin line joining one planet to the next. */
+.nav-line {
+  width: 1.6rem;
+  height: 1px;
+  margin-top: 0.72rem;
+  background: var(--paper-faint);
+}
+
+.noscript {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 2rem;
+  background: var(--space);
+  text-align: center;
+}
+
+/* 9. Small screens ----------------------------------------------------------- */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  html,
+  body {
+    font-size: 16px;
+  }
+  .title {
+    top: clamp(4rem, 10vh, 6rem);
+  }
+  .title-tagline {
+    font-size: 1rem;
+    max-width: 22rem;
+  }
+
+  /* The panel becomes a sheet that rises from the bottom. */
+  .panel:not([data-layout="full"]) {
+    top: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 70vh;
+    height: 70svh;
+    border-left: 0;
+    border-top: 1px solid var(--paper-faint);
+    border-radius: 1.1rem 1.1rem 0 0;
+    transform: translateY(104%);
+  }
+  .panel:not([data-layout="full"]).is-open {
+    transform: none;
+  }
+  .panel-body {
+    padding: 3.6rem 1.25rem 3rem;
+  }
+  .panel-close {
+    top: 0.7rem;
+    right: 0.7rem;
+  }
+
+  body.has-panel .system-nav {
+    opacity: 0;
+    pointer-events: none;
+    left: 50%;
+  }
+  .nav-planet {
+    width: 4.7rem;
+  }
+  .nav-line {
+    width: 0.7rem;
+  }
+  .nav-role {
+    font-size: 0.7rem;
+  }
+  .hint {
+    bottom: 5.9rem;
+    font-size: 0.58rem;
+  }
+  .marker-text small {
+    display: none;
+  }
+}
+
+/* 10. Reduced motion ---------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.2s !important;
+  }
+}
