@@ -445,7 +445,7 @@ main {
   The two stars rotate around the SVG center (200,200). The companion is on
   the 150px ring, the primary on the 58px ring on the opposite side, so they
   always face each other across the barycenter — like a real binary.
-  Change "48s" here AND in the caption text in index.html to adjust the speed.
+  Change "48s" here AND in the caption text in classic.html to adjust the speed.
 */
 .orbit-companion,
 .orbit-primary {

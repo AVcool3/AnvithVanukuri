@@ -1,15 +1,22 @@
 # Anvith Vanukuri — personal site
 
-A static, hand-built portfolio: `index.html`, `styles.css`, `script.js`, and `assets/`.
+A static, hand-built site with two versions that share one content file (`js/data.js`):
+
+- **`index.html`, the homepage:** a small 3D solar system. Your name over a blocky
+  Earth, with Mars, Jupiter and Venus to fly to. See "The solar-system version" below.
+- **`classic.html`, the "plain version":** the observatory-notebook scroll page
+  (`styles.css`, `script.js`). The homepage links to it, and sends people there
+  automatically if their device can't run 3D.
+
 No build step, no dependencies. Serve the folder and open it:
 
 ```
 python3 -m http.server 8000
 ```
 
-## The idea
+## The notebook page (`classic.html`)
 
-The site is styled as an "observatory notebook" — warm paper and graphite ink in light
+The page is styled as an "observatory notebook" — warm paper and graphite ink in light
 mode, warm charcoal in dark mode (follows your OS). It leans on the through-line in
 the resume: measuring double-star orbits, then measuring risk and position sizes.
 
@@ -22,7 +29,7 @@ Calm graphics, all drawn in code:
 Scrollable parts:
 
 - **Ledger** (experience) scrolls sideways — drag, arrow buttons, or arrow keys
-- **Margins** (skills / involvement / interests) drift as three slow marquee lines
+- **Margins** (skills / involvement) drift as slow marquee lines
 - every section fades up as it enters view; the thin bar at the top tracks progress
 
 All motion respects `prefers-reduced-motion`.
@@ -38,22 +45,28 @@ a component.
 | -------------- | ----------------------------------------- |
 | Hero           | `profile.name / location / program / statement`, `profile.socials` (`hero: true`) |
 | 01 Notes       | `profile.about` (array of paragraphs), `profile.marginNote` |
-| 02 Now         | copy is in `index.html` under `<section id="now">` |
-| 03 Ledger      | `profile.experiences` (sorted newest → oldest automatically) |
-| 04 Papers      | `profile.publications` (sorted newest first; `glyph: "stars"` or `"frontier"`) |
-| 05 Transcript  | `profile.courses` |
-| 06 Margins     | `profile.skills / activities / interests` |
-| 07 Builds      | `profile.projects` |
-| 08 Hello       | `profile.socials` |
+| 02 Shelf       | `profile.books` (fill in a book's `take` to show your own note) |
+| 03 Questions   | `profile.readings` |
+| 04 Markets     | `profile.markets` |
+| 05 Now         | copy is in `classic.html` under `<section id="now">` |
+| 06 Ledger      | `profile.experiences` (sorted newest → oldest automatically) |
+| 07 Papers      | `profile.publications` (sorted newest first; `glyph: "stars"` or `"frontier"`) |
+| 08 Transcript  | `profile.courses` |
+| 09 Margins     | `profile.skills / activities` |
+| 10 Builds      | `profile.projects` |
+| 11 Hello       | `profile.socials` |
 
 Colors, fonts, and spacing all live in the `:root` block at the top of `styles.css`.
-The orbit speed is `animation: orbit 48s` in `styles.css` (match the caption in `index.html`).
+The orbit speed is `animation: orbit 48s` in `styles.css` (match the caption in `classic.html`).
 
-## The solar-system version (`space.html`)
+## The solar-system version (`index.html`)
 
-A second version of the site, in 3D: your name over a blocky Earth, and three more
-planets you can fly to. It reads the same `js/data.js`, so editing content there
-updates both versions.
+The homepage, in 3D: your name over a blocky Earth, and three more planets you can
+fly to. It reads the same `js/data.js` as the notebook page, so editing content
+there updates both versions.
+
+To swap which version is the homepage, rename the two HTML files back and flip the
+two `classic.html` links in `index.html` and the `./` link in the notebook footer.
 
 | Planet  | What lives there                          | Files                                             |
 | ------- | ----------------------------------------- | ------------------------------------------------- |

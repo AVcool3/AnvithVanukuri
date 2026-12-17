@@ -12,7 +12,7 @@
  *   --travel <id>     after loading, fly to this planet, then shoot
  *   --mid <0..1>      with --travel: shoot partway through the flight instead
  *   --all             build every planet (default builds only the one being viewed: faster)
- *   --page <file>     page to load (default space.html)
+ *   --page <file>     page to load (default index.html, the solar-system version)
  *   --scroll <px>     scroll the open panel by this much before the shot
  *   --eval <js>       run this in the page before the shot
  * It serves the repo itself on a random port, so several can run at once.
@@ -50,7 +50,7 @@ const server = http.createServer((req, res) => {
   const params = new URLSearchParams({ planet: args.planet || "earth", still: "1" });
   if (args.open) params.set("open", args.open);
   if (!args.all && !args.travel) params.set("only", "1");
-  await page.goto(`http://localhost:${port}/${args.page || "space.html"}?${params}`, { waitUntil: "load" });
+  await page.goto(`http://localhost:${port}/${args.page || "index.html"}?${params}`, { waitUntil: "load" });
   await page.waitForFunction(() => !document.body.classList.contains("is-loading"), null, { timeout: 90000 });
   if (args.travel) {
     await page.waitForFunction(() => window.__space.ready, null, { timeout: 120000 });

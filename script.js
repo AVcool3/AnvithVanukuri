@@ -76,7 +76,7 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
 
 /* ==========================================================================
    3. RENDERERS
-   Each one reads from `profile` and writes into a container in index.html.
+   Each one reads from `profile` and writes into a container in classic.html.
    ========================================================================== */
 
 /** Hero: name, kicker line, statement, short links. */
@@ -276,7 +276,7 @@ function renderPapers() {
  * 08 · Transcript. Each course = one row in a <dl>.
  * Note: rows use `display: contents` in CSS so they can't carry the .reveal
  * class themselves (an element with no box never "enters the viewport").
- * The whole <dl> reveals at once instead — see #course-list in index.html.
+ * The whole <dl> reveals at once instead — see #course-list in classic.html.
  */
 function renderTranscript() {
   const list = byId("course-list");

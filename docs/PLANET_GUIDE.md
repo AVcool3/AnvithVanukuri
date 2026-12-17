@@ -3,7 +3,7 @@
 The space version of the site is one shared engine plus one file pair per planet.
 
 ```
-space.html            the page shell (canvas, title, markers, panel, nav)
+index.html            the page shell (canvas, title, markers, panel, nav)
 css/space.css         shared styles for that shell
 js/core.js            the engine: sky, camera, flights, markers, panel, URL
 js/kit.js             shared toolkit: voxelSphere, voxelModel, atmosphere, noise, el()
