@@ -1,1 +1,1137 @@
-/* Jupiter — styles for this planet (filled in by its own design). */
+/* ==========================================================================
+   css/planets/jupiter.css  —  JUPITER  ·  finance
+   --------------------------------------------------------------------------
+   The look of everything on Jupiter that isn't 3D: a financial broadsheet
+   printed in storm light. Cream ink on deep umber, an engraved serif
+   (Bodoni Moda) for headlines, a mono for figures, and rules made of
+   stacked stripes that echo the planet's belts.
+
+   The 3D planet and the words in the panels are in js/planets/jupiter.js.
+   Every rule here starts with body[data-planet="jupiter"], or with
+   .panel / .marker carrying data-planet="jupiter", so nothing leaks onto
+   the other planets.
+
+   Contents (search for the number to jump):
+     0. Tokens            -> colors, fonts, panel width: change the look here
+     1. Mood layer        -> the warm vignette over the scene
+     2. Title             -> the masthead over the planet
+     3. Markers           -> the floating labels
+     4. Panel shell       -> the sheet itself, close button
+     5. Shared pieces     -> masthead, banded rule, labels, buttons, contents
+     6. Thesis panel      -> tape, thesis, the gap, the blotter
+     7. Moon panels       -> dateline, role, notes
+     8. Paper panel       -> frontier sketch, tags, link
+     9. Small screens
+    10. Reduced motion
+   ========================================================================== */
+
+/* 0. Tokens ---------------------------------------------------------------- */
+body[data-planet="jupiter"] {
+  --jv-ink: #f2e7cd; /* cream: main text */
+  --jv-dim: rgba(242, 231, 205, 0.72); /* secondary text */
+  --jv-faint: rgba(242, 231, 205, 0.2); /* hairlines */
+  --jv-umber: #1b110b; /* the panel's paper */
+  --jv-ochre: #e6aa62; /* accent: labels, links, rules */
+  --jv-rust: #c9603a; /* belts; the color of "short" */
+  --jv-rust-ink: #f09a72; /* rust, lightened so it stays readable as text */
+  --jv-blue: #b3c6d4; /* pale blue-grey; the color of "long" */
+
+  --jv-display: "Bodoni Moda", "Didot", "Bodoni MT", "Playfair Display", Georgia, serif;
+
+  /* A rule drawn as stacked stripes, like the planet's belts. Used under headings. */
+  --jv-bands: linear-gradient(
+    to bottom,
+    var(--jv-ink) 0 1px,
+    transparent 1px 3px,
+    var(--jv-ochre) 3px 5px,
+    transparent 5px 6px,
+    var(--jv-rust) 6px 7px,
+    transparent 7px 9px,
+    rgba(179, 198, 212, 0.55) 9px 10px
+  );
+
+  /* Side panel width on wide screens (the thesis panel sets its own, below). */
+  --panel-w: min(47vw, 43rem);
+}
+/* The thesis panel holds a table, so it gets a little more room. */
+body[data-planet="jupiter"][data-hotspot="thesis"] {
+  --panel-w: min(52vw, 47rem);
+}
+
+/* 1. Mood layer -------------------------------------------------------------
+   Three layers: darkness rising from the bottom (so the nav stays readable
+   over the planet), a warm umber vignette, and a hint of sunlight from the left. */
+body[data-planet="jupiter"] .ambient {
+  background:
+    linear-gradient(to top, rgba(9, 5, 3, 0.92) 0%, rgba(9, 5, 3, 0.6) 8%, rgba(9, 5, 3, 0) 18%),
+    radial-gradient(ellipse at 50% 56%, transparent 50%, rgba(34, 15, 6, 0.6) 100%),
+    radial-gradient(ellipse at 8% 26%, rgba(255, 176, 98, 0.1), transparent 52%);
+}
+
+/* 2. Title ------------------------------------------------------------------
+   Set like a newspaper's nameplate: small folio line, engraved capitals, banded rule. */
+body[data-planet="jupiter"] .title {
+  top: clamp(3rem, 6.4vh, 4.6rem);
+}
+body[data-planet="jupiter"] .title-kicker {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.55rem;
+  letter-spacing: 0.34em;
+  color: var(--jv-ochre);
+}
+/* The short rules either side of the kicker. */
+body[data-planet="jupiter"] .title-kicker::before,
+body[data-planet="jupiter"] .title-kicker::after {
+  content: "";
+  width: clamp(1.5rem, 6vw, 4.5rem);
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+body[data-planet="jupiter"] .title-name {
+  font-family: var(--jv-display);
+  font-weight: 500;
+  font-size: clamp(2.4rem, 5.2vw, 4.4rem); /* size of the word JUPITER */
+  line-height: 1;
+  letter-spacing: 0.16em;
+  margin-right: -0.16em; /* letter-spacing adds a gap after the last letter; this re-centers */
+  text-transform: uppercase;
+  color: var(--jv-ink);
+  text-shadow: 0 2px 40px rgba(20, 8, 2, 0.85);
+}
+body[data-planet="jupiter"] .title-name::after {
+  content: "";
+  display: block;
+  width: min(15rem, 56vw);
+  height: 10px;
+  margin: 0.7rem auto 0;
+  transform: translateX(-0.08em);
+  background: var(--jv-bands);
+}
+body[data-planet="jupiter"] .title-tagline {
+  max-width: 34rem;
+  margin-top: 0.6rem;
+  font-size: 1.02rem;
+  color: rgba(242, 231, 205, 0.86);
+  text-shadow:
+    0 1px 3px rgba(20, 8, 2, 0.9),
+    0 0 26px rgba(20, 8, 2, 0.95);
+}
+
+/* The "drag to turn" hint: tucked into the bottom-left corner, clear of the planet. */
+body[data-planet="jupiter"] .hint {
+  left: clamp(1rem, 3vw, 2rem);
+  bottom: 1.5rem;
+  transform: none;
+  max-width: 13rem;
+  white-space: normal;
+  line-height: 1.7;
+  color: var(--jv-dim);
+}
+
+/* 3. Markers ----------------------------------------------------------------
+   Labels look like tags clipped from a ticker: square corners, an ochre spine.
+   ([data-hotspot] keeps this off the "travel to Jupiter" marker seen from other planets.) */
+.marker[data-planet="jupiter"][data-hotspot] .marker-dot {
+  border-radius: 1px;
+  transform: rotate(45deg); /* a diamond, like the glyphs in the blotter */
+  background: var(--jv-ochre);
+  box-shadow: 0 0 0 3px rgba(20, 11, 6, 0.6);
+}
+.marker[data-planet="jupiter"][data-hotspot] .marker-dot::after {
+  border-radius: 1px;
+  border-color: var(--jv-ochre);
+}
+.marker[data-planet="jupiter"][data-hotspot] .marker-text {
+  border-radius: 2px;
+  border-color: rgba(230, 170, 98, 0.32);
+  border-left: 3px solid var(--jv-ochre);
+  background: rgba(24, 14, 8, 0.8);
+  padding: 0.36rem 0.8rem 0.4rem 0.7rem;
+}
+/* --jv-nudge is set by js/planets/jupiter.js to slide a label down when two
+   labels would otherwise sit on top of each other. */
+.marker[data-planet="jupiter"][data-hotspot] .marker-text {
+  translate: 0 var(--jv-nudge, 0px);
+}
+.marker[data-planet="jupiter"][data-hotspot] .marker-text strong {
+  color: var(--jv-ink);
+  letter-spacing: 0.16em;
+}
+.marker[data-planet="jupiter"][data-hotspot] .marker-text small {
+  font-family: var(--jv-display);
+  font-size: 0.86rem;
+  color: var(--jv-dim);
+}
+.marker[data-planet="jupiter"][data-hotspot]:hover .marker-text,
+.marker[data-planet="jupiter"][data-hotspot]:focus-visible .marker-text,
+.marker[data-planet="jupiter"][data-hotspot].is-hover .marker-text {
+  background: rgba(36, 20, 10, 0.94);
+  border-color: var(--jv-ochre);
+}
+/* The Great Red Spot's dot sits in the eye of the storm; its label stands off to
+   the side on a short leader line so it doesn't cover the storm itself. */
+.marker[data-planet="jupiter"][data-hotspot="thesis"] .marker-text {
+  left: 58px;
+}
+.marker[data-planet="jupiter"][data-hotspot="thesis"] .marker-text::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 3px);
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--jv-ochre));
+}
+.marker[data-planet="jupiter"][data-hotspot="thesis"].jv-flip .marker-text {
+  left: auto;
+  right: 58px;
+}
+.marker[data-planet="jupiter"][data-hotspot="thesis"].jv-flip .marker-text::before {
+  right: auto;
+  left: calc(100% + 3px);
+  background: linear-gradient(to left, transparent, var(--jv-ochre));
+}
+/* On phones there is no room beside the storm, so its label hangs below it on a
+   short vertical leader. js/planets/jupiter.js adds .jv-under and sets
+   --jv-under-x (how far left of the dot the label starts, kept on screen).
+   The 34px here plus the label's own offset is UNDER_DROP in the script. */
+.marker[data-planet="jupiter"][data-hotspot="thesis"].jv-under .marker-text {
+  left: var(--jv-under-x, -72px);
+  right: auto;
+  top: 34px;
+}
+.marker[data-planet="jupiter"][data-hotspot="thesis"].jv-under .marker-text::before {
+  top: auto;
+  bottom: calc(100% + 3px);
+  right: auto;
+  left: calc(var(--jv-under-x, -72px) * -1 - 3px);
+  width: 1px;
+  height: 20px;
+  background: linear-gradient(to bottom, transparent, var(--jv-ochre));
+}
+
+/* While a panel is open its own marker would sit on top of the thing you're looking at. */
+.marker[data-planet="jupiter"][data-hotspot].is-open {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A label that would run off the right edge flips to the left of its dot.
+   (js/planets/jupiter.js adds .jv-flip when there isn't room.) */
+.marker[data-planet="jupiter"][data-hotspot].jv-flip .marker-text {
+  left: auto;
+  right: 16px;
+  border-left: 1px solid rgba(230, 170, 98, 0.32);
+  border-right: 3px solid var(--jv-ochre);
+  text-align: right;
+}
+/* A moon that has drifted off the side of the screen keeps a tab pinned to that
+   edge, so it can still be opened. --jv-pin-x / --jv-pin-y are set from the script;
+   !important is needed to win over the position js/core.js writes every frame. */
+.marker[data-planet="jupiter"][data-hotspot].jv-pin {
+  transform: translate(var(--jv-pin-x, 0), var(--jv-pin-y, 0)) !important;
+}
+.marker[data-planet="jupiter"][data-hotspot].jv-pin .marker-dot {
+  opacity: 0;
+}
+.marker[data-planet="jupiter"][data-hotspot].jv-pin .marker-text {
+  left: 0;
+  right: auto;
+}
+.marker[data-planet="jupiter"][data-hotspot].jv-pin.jv-flip .marker-text {
+  left: auto;
+  right: 0;
+}
+.marker[data-planet="jupiter"][data-hotspot].jv-pin .marker-text strong::before {
+  content: "‹ ";
+  color: var(--jv-ochre);
+}
+.marker[data-planet="jupiter"][data-hotspot].jv-pin.jv-flip .marker-text strong::before {
+  content: none;
+}
+.marker[data-planet="jupiter"][data-hotspot].jv-pin.jv-flip .marker-text strong::after {
+  content: " ›";
+  color: var(--jv-ochre);
+}
+
+/* 4. Panel shell -------------------------------------------------------------- */
+.panel[data-planet="jupiter"] {
+  color: var(--jv-ink);
+  /* Umber paper with the faintest horizontal banding. */
+  background:
+    repeating-linear-gradient(to bottom, rgba(230, 170, 98, 0.028) 0 3px, transparent 3px 11px),
+    linear-gradient(180deg, rgba(38, 22, 13, 0.93), rgba(22, 13, 8, 0.95));
+  border-left: 1px solid rgba(230, 170, 98, 0.45);
+  box-shadow:
+    inset 4px 0 0 rgba(20, 11, 6, 0.6),
+    inset 5px 0 0 rgba(230, 170, 98, 0.18),
+    -30px 0 80px rgba(10, 5, 2, 0.45);
+}
+.panel[data-planet="jupiter"] .panel-body {
+  padding-top: 3.9rem;
+  scrollbar-color: rgba(230, 170, 98, 0.35) transparent;
+  /* Text fades out as it scrolls up under the close button. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0.6rem, #000 3.4rem);
+  mask-image: linear-gradient(to bottom, transparent 0.6rem, #000 3.4rem);
+}
+.panel[data-planet="jupiter"] .panel-close {
+  top: 0.8rem;
+  right: 0.9rem;
+  border-radius: 2px;
+  border-color: rgba(230, 170, 98, 0.4);
+  background: rgba(20, 11, 6, 0.7);
+  color: var(--jv-ink);
+}
+.panel[data-planet="jupiter"] .panel-close:hover {
+  border-color: var(--jv-ochre);
+  transform: none;
+  background: var(--jv-ochre);
+  color: var(--jv-umber);
+}
+.panel[data-planet="jupiter"] ::selection {
+  background: var(--jv-ochre);
+  color: var(--jv-umber);
+}
+
+/* 5. Shared pieces ------------------------------------------------------------ */
+.panel[data-planet="jupiter"] .jv {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+.panel[data-planet="jupiter"] .jv a {
+  color: inherit;
+  text-decoration-color: rgba(230, 170, 98, 0.6);
+  text-underline-offset: 0.18em;
+}
+.panel[data-planet="jupiter"] .jv a:hover {
+  color: var(--jv-ochre);
+}
+.panel[data-planet="jupiter"] .jv :focus-visible {
+  outline: 2px solid var(--jv-ochre);
+  outline-offset: 3px;
+}
+
+/* Masthead: folio line, big centered name, banded rule. */
+.panel[data-planet="jupiter"] .jv-mast {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+.panel[data-planet="jupiter"] .jv-mast-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.42rem 0;
+  border-top: 1px solid var(--jv-faint);
+  border-bottom: 1px solid var(--jv-faint);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--jv-dim);
+}
+.panel[data-planet="jupiter"] .jv-mast-title {
+  margin: 1.1rem 0 0.9rem;
+  font-family: var(--jv-display);
+  font-weight: 500;
+  font-size: clamp(2.3rem, 4.5vw, 3.7rem);
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+}
+.panel[data-planet="jupiter"] .jv-rule {
+  display: block;
+  height: 10px;
+  background: var(--jv-bands);
+}
+
+/* Small mono label with a square bullet. */
+.panel[data-planet="jupiter"] .jv-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--jv-ochre);
+}
+.panel[data-planet="jupiter"] .jv-label::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--jv-moon, var(--jv-ochre));
+}
+.panel[data-planet="jupiter"] .jv-text {
+  margin: 0 0 1rem;
+  color: rgba(242, 231, 205, 0.9);
+}
+
+/* A wide button that jumps somewhere else (another marker, or Mars). */
+.panel[data-planet="jupiter"] .jv-jump {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 0.7rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid rgba(230, 170, 98, 0.45);
+  border-radius: 2px;
+  background: rgba(230, 170, 98, 0.06);
+  font-family: var(--jv-display);
+  font-style: italic;
+  font-size: 1.04rem;
+  text-align: left;
+  color: var(--jv-ink);
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+.panel[data-planet="jupiter"] .jv-jump > span:last-child {
+  font-style: normal;
+  color: var(--jv-ochre);
+  transition: transform 0.4s var(--ease);
+}
+.panel[data-planet="jupiter"] .jv-jump:hover {
+  background: rgba(230, 170, 98, 0.16);
+  border-color: var(--jv-ochre);
+}
+.panel[data-planet="jupiter"] .jv-jump:hover > span:last-child {
+  transform: translateX(4px);
+}
+
+/* "Elsewhere on Jupiter": the list of the other markers at the foot of every panel. */
+.panel[data-planet="jupiter"] .jv-contents {
+  margin-top: 2.6rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--jv-faint);
+}
+.panel[data-planet="jupiter"] .jv-contents ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panel[data-planet="jupiter"] .jv-contents-item {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.6rem 0.8rem 0.65rem;
+  border: 1px solid var(--jv-faint);
+  border-left: 3px solid rgba(230, 170, 98, 0.55);
+  border-radius: 2px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+.panel[data-planet="jupiter"] .jv-contents-item strong {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--jv-ink);
+}
+.panel[data-planet="jupiter"] .jv-contents-item span {
+  font-family: var(--jv-display);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--jv-dim);
+}
+.panel[data-planet="jupiter"] .jv-contents-item:hover {
+  background: rgba(230, 170, 98, 0.12);
+  border-color: var(--jv-ochre);
+}
+/* The one you're already reading. */
+.panel[data-planet="jupiter"] .jv-contents-item[aria-current] {
+  border-left-color: var(--jv-faint);
+  cursor: default;
+  opacity: 0.5;
+}
+.panel[data-planet="jupiter"] .jv-contents-item[aria-current]:hover {
+  background: none;
+  border-color: var(--jv-faint);
+}
+
+/* 6. Thesis panel ------------------------------------------------------------- */
+
+/* Ticker tape: the pitch names drifting past. Two copies sit side by side and the
+   strip slides left by exactly one copy, so the loop has no seam.
+   Speed = the 46s below (bigger = slower). */
+.panel[data-planet="jupiter"] .jv-tape {
+  overflow: hidden;
+  margin: -0.6rem 0 1.9rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--jv-faint);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.panel[data-planet="jupiter"] .jv-tape-run {
+  display: flex;
+  width: max-content;
+  animation: jv-tape 46s linear infinite;
+}
+.panel[data-planet="jupiter"] .jv-tape:hover .jv-tape-run {
+  animation-play-state: paused;
+}
+@keyframes jv-tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.panel[data-planet="jupiter"] .jv-tape-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0 1.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--jv-ink);
+}
+.panel[data-planet="jupiter"] .jv-tape-item i {
+  font-style: normal;
+  font-size: 0.6rem;
+}
+.panel[data-planet="jupiter"] .jv-tape-item em {
+  font-style: normal;
+  letter-spacing: 0.08em;
+  color: var(--jv-dim);
+}
+
+/* The colors of long / short / write-up, wherever a data-side appears. */
+.panel[data-planet="jupiter"] [data-side="long"] {
+  --jv-side: var(--jv-blue);
+}
+.panel[data-planet="jupiter"] [data-side="short"] {
+  --jv-side: var(--jv-rust-ink);
+}
+.panel[data-planet="jupiter"] [data-side="writeup"] {
+  --jv-side: var(--jv-ochre);
+}
+.panel[data-planet="jupiter"] .jv-tape-item i,
+.panel[data-planet="jupiter"] .jv-glyph,
+.panel[data-planet="jupiter"] .jv-tally i {
+  color: var(--jv-side, var(--jv-ochre));
+}
+
+/* The thesis sentence, set large. */
+.panel[data-planet="jupiter"] .jv-lead {
+  margin: 0 0 1.6rem;
+  font-family: var(--jv-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 3.1vw, 2.55rem);
+  line-height: 1.13;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+/* "the headline": italic, on a dotted line (not firm). */
+.panel[data-planet="jupiter"] .jv-mark-headline {
+  font-style: italic;
+  background: radial-gradient(circle, var(--jv-ochre) 1px, transparent 1.4px) left bottom / 6px 3px repeat-x;
+  padding-bottom: 0.04em;
+}
+/* "what's actually locked in": upright, on a solid bar (firm). */
+.panel[data-planet="jupiter"] .jv-mark-firm {
+  background: linear-gradient(var(--jv-ochre), var(--jv-ochre)) left bottom / 100% 3px no-repeat;
+  padding-bottom: 0.04em;
+}
+
+/* The idea as a picture: a long hollow bar (the headline), a short solid one
+   (what's locked in), and the empty stretch between them (the gap).
+   --jv-firm is how much of the bar is solid: purely illustrative. */
+.panel[data-planet="jupiter"] .jv-gap {
+  --jv-firm: 17%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.55rem 1rem;
+  margin: 0 0 1.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--jv-dim);
+}
+.panel[data-planet="jupiter"] .jv-gap-bar {
+  position: relative;
+  display: flex;
+  height: 1.05rem;
+}
+/* Hollow blocks: outlined squares in a row. */
+.panel[data-planet="jupiter"] .jv-gap-bar--headline {
+  border: 1px solid rgba(242, 231, 205, 0.6);
+  background: repeating-linear-gradient(to right, transparent 0 calc(1.05rem - 1px), rgba(242, 231, 205, 0.6) calc(1.05rem - 1px) 1.05rem);
+  transform-origin: left;
+  animation: jv-grow 1.4s var(--ease) 0.35s both;
+}
+/* Solid blocks. */
+.panel[data-planet="jupiter"] .jv-gap-fill {
+  flex: 0 0 var(--jv-firm);
+  background: repeating-linear-gradient(to right, var(--jv-ochre) 0 calc(1.05rem - 2px), transparent calc(1.05rem - 2px) 1.05rem);
+  transform-origin: left;
+  animation: jv-grow 0.9s var(--ease) 1.2s both;
+}
+.panel[data-planet="jupiter"] .jv-gap-void {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgba(240, 154, 114, 0.7);
+  border-left: 0;
+  color: var(--jv-rust-ink);
+  animation: jv-fade 0.9s ease 1.9s both;
+}
+.panel[data-planet="jupiter"] .jv-gap-void i {
+  font-family: var(--jv-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+@keyframes jv-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes jv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* "Shorts: ..." and "Longs: ..." side by side. Short is dashed (hollow), long is solid (owned). */
+.panel[data-planet="jupiter"] .jv-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem;
+  margin: 0 0 2.6rem;
+}
+.panel[data-planet="jupiter"] .jv-side {
+  padding-left: 0.95rem;
+  border-left: 2px solid var(--jv-side);
+}
+.panel[data-planet="jupiter"] .jv-side[data-side="short"] {
+  border-left-style: dashed;
+}
+.panel[data-planet="jupiter"] .jv-side dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--jv-side);
+}
+.panel[data-planet="jupiter"] .jv-side dd {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.42;
+}
+
+/* The blotter: one row per pitch, ruled like a term sheet. */
+.panel[data-planet="jupiter"] .jv-blotter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  padding-top: 1.15rem;
+  /* The banded rule again, drawn as the section's top edge. */
+  background: var(--jv-bands) top / 100% 10px no-repeat;
+}
+.panel[data-planet="jupiter"] .jv-blotter-head h3 {
+  margin: 0;
+  font-family: var(--jv-display);
+  font-weight: 500;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+.panel[data-planet="jupiter"] .jv-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--jv-dim);
+}
+.panel[data-planet="jupiter"] .jv-tally i {
+  font-style: normal;
+}
+.panel[data-planet="jupiter"] .jv-rows {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.panel[data-planet="jupiter"] .jv-row {
+  display: grid;
+  grid-template-columns: 5.4rem minmax(0, 1fr) auto;
+  gap: 0 1.1rem;
+  padding: 1.15rem 0 1.25rem;
+  border-top: 1px solid var(--jv-faint);
+}
+.panel[data-planet="jupiter"] .jv-row:last-child {
+  border-bottom: 1px solid var(--jv-faint);
+}
+/* Left column: glyph over a labelled tag. Long = filled tag, short = dashed outline. */
+.panel[data-planet="jupiter"] .jv-row-side {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.35rem;
+  padding-top: 0.2rem;
+}
+.panel[data-planet="jupiter"] .jv-row-side .jv-glyph {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+.panel[data-planet="jupiter"] .jv-side-tag {
+  padding: 0.14rem 0.42rem 0.12rem;
+  border: 1px solid var(--jv-side);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--jv-side);
+}
+.panel[data-planet="jupiter"] .jv-row[data-side="long"] .jv-side-tag {
+  background: var(--jv-side);
+  color: var(--jv-umber);
+}
+.panel[data-planet="jupiter"] .jv-row[data-side="short"] .jv-side-tag {
+  border-style: dashed;
+}
+.panel[data-planet="jupiter"] .jv-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.7rem;
+  margin: 0 0 0.35rem;
+  font-family: var(--jv-display);
+  font-weight: 500;
+  font-size: 1.42rem;
+  line-height: 1.16;
+  letter-spacing: -0.005em;
+}
+.panel[data-planet="jupiter"] .jv-row-title a {
+  text-decoration: none;
+}
+.panel[data-planet="jupiter"] .jv-row-title a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+.panel[data-planet="jupiter"] .jv-ticker {
+  padding: 0.12rem 0.4rem 0.1rem;
+  border: 1px solid rgba(242, 231, 205, 0.45);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: var(--jv-ink);
+}
+.panel[data-planet="jupiter"] .jv-row-text {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: rgba(242, 231, 205, 0.86);
+}
+.panel[data-planet="jupiter"] .jv-row-link {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--jv-ochre) !important;
+}
+.panel[data-planet="jupiter"] .jv-row-filed {
+  display: grid;
+  align-content: start;
+  justify-items: end;
+  gap: 0.25rem;
+  padding-top: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--jv-dim);
+}
+.panel[data-planet="jupiter"] .jv-row-no {
+  font-family: var(--jv-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  letter-spacing: 0;
+  color: rgba(242, 231, 205, 0.4);
+}
+
+/* The one drawn-to-scale figure: a hollow bar (committed) with a solid sliver (firm). */
+.panel[data-planet="jupiter"] .jv-scale {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0.9rem;
+}
+.panel[data-planet="jupiter"] .jv-scale-bar {
+  display: block;
+  height: 0.6rem;
+  border: 1px solid rgba(242, 231, 205, 0.55);
+}
+.panel[data-planet="jupiter"] .jv-scale-firm {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--jv-ochre);
+}
+.panel[data-planet="jupiter"] .jv-scale-key {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--jv-dim);
+}
+.panel[data-planet="jupiter"] .jv-scale-key b {
+  font-weight: 500;
+  color: var(--jv-ochre);
+}
+
+.panel[data-planet="jupiter"] .jv-fine {
+  margin: 1.3rem 0 0;
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--jv-dim);
+}
+
+/* 7. Moon panels --------------------------------------------------------------
+   Each moon tints its small details (label squares, stamp) with its own color. */
+.panel[data-planet="jupiter"] .jv[data-moon="io"] {
+  --jv-moon: #ecd24e; /* sulfur */
+}
+.panel[data-planet="jupiter"] .jv[data-moon="europa"] {
+  --jv-moon: #dbe7ec; /* ice */
+}
+.panel[data-planet="jupiter"] .jv[data-moon="ganymede"] {
+  --jv-moon: #c0b29d; /* grey-brown */
+}
+.panel[data-planet="jupiter"] .jv[data-moon="callisto"] {
+  --jv-moon: #a39483; /* dark dust */
+}
+
+/* PLACE — DATE, like the opening of a wire story. */
+.panel[data-planet="jupiter"] .jv-dateline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  margin: 0 0 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--jv-ochre);
+}
+.panel[data-planet="jupiter"] .jv-dash {
+  opacity: 0.6;
+}
+/* "Upcoming", like a rubber stamp. */
+.panel[data-planet="jupiter"] .jv-stamp {
+  margin-left: auto;
+  padding: 0.2rem 0.6rem 0.16rem;
+  border: 1.5px solid var(--jv-moon, var(--jv-ochre));
+  border-radius: 2px;
+  color: var(--jv-moon, var(--jv-ochre));
+  letter-spacing: 0.24em;
+  transform: rotate(-3deg);
+}
+.panel[data-planet="jupiter"] .jv-role {
+  margin: 0 0 0.5rem;
+  font-family: var(--jv-display);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 3.3vw, 2.75rem);
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.panel[data-planet="jupiter"] .jv-org {
+  margin: 0 0 1.7rem;
+  font-family: var(--jv-display);
+  font-style: italic;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  color: var(--jv-ochre);
+}
+/* The notes, numbered in the margin and ruled between. */
+.panel[data-planet="jupiter"] .jv-notes {
+  margin: 0 0 1.4rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: jv-note;
+  border-bottom: 1px solid var(--jv-faint);
+}
+.panel[data-planet="jupiter"] .jv-notes li {
+  position: relative;
+  padding: 0.95rem 0 1rem 2.9rem;
+  border-top: 1px solid var(--jv-faint);
+  counter-increment: jv-note;
+  font-size: 1.04rem;
+  line-height: 1.5;
+}
+.panel[data-planet="jupiter"] .jv-notes li::before {
+  content: counter(jv-note, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 1.12rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  color: var(--jv-ochre);
+}
+/* The short note about the moon itself. */
+.panel[data-planet="jupiter"] .jv-moon {
+  margin-top: 2.2rem;
+  padding: 0.2rem 0 0.2rem 1.1rem;
+  border-left: 3px solid var(--jv-moon, var(--jv-ochre));
+}
+.panel[data-planet="jupiter"] .jv-moon .jv-label {
+  color: var(--jv-dim);
+}
+.panel[data-planet="jupiter"] .jv-moon p:last-child {
+  margin: 0;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--jv-dim);
+}
+
+/* 8. Paper panel -------------------------------------------------------------- */
+.panel[data-planet="jupiter"] .jv-role--paper {
+  margin-bottom: 1.3rem;
+}
+.panel[data-planet="jupiter"] .jv-text--lead {
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+/* The frontier sketch: no scale, no numbers. */
+.panel[data-planet="jupiter"] .jv-frontier {
+  margin: 0 0 1.4rem;
+  padding: 0.9rem 0.9rem 0.6rem;
+  border: 1px solid var(--jv-faint);
+  background: rgba(20, 11, 6, 0.35);
+}
+.panel[data-planet="jupiter"] .jv-frontier svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 11rem;
+  overflow: visible;
+}
+.panel[data-planet="jupiter"] .jv-frontier-axis {
+  fill: none;
+  stroke: rgba(242, 231, 205, 0.4);
+  stroke-width: 1;
+}
+.panel[data-planet="jupiter"] .jv-frontier-curve {
+  fill: none;
+  stroke: var(--jv-ochre);
+  stroke-width: 1.6;
+  stroke-dasharray: 420;
+  animation: jv-draw 2.2s var(--ease) 0.5s both;
+}
+.panel[data-planet="jupiter"] .jv-frontier-tangent {
+  stroke: rgba(242, 231, 205, 0.7);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.panel[data-planet="jupiter"] .jv-frontier-dot {
+  fill: rgba(242, 231, 205, 0.4);
+}
+.panel[data-planet="jupiter"] .jv-frontier-pick {
+  fill: var(--jv-ochre);
+}
+.panel[data-planet="jupiter"] .jv-frontier figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--jv-dim);
+}
+@keyframes jv-draw {
+  from {
+    stroke-dashoffset: 420;
+  }
+}
+.panel[data-planet="jupiter"] .jv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.panel[data-planet="jupiter"] .jv-tags li {
+  padding: 0.2rem 0.55rem 0.18rem;
+  border: 1px solid var(--jv-faint);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--jv-dim);
+}
+/* The main link: a solid ochre bar. */
+.panel[data-planet="jupiter"] .jv-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1.05rem;
+  border-radius: 2px;
+  background: var(--jv-ochre);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--jv-umber) !important;
+  transition: background 0.3s ease;
+}
+.panel[data-planet="jupiter"] .jv-cta:hover {
+  background: var(--jv-ink);
+}
+.panel[data-planet="jupiter"] .jv-related {
+  margin-top: 2.2rem;
+  padding-top: 1.15rem;
+  background: var(--jv-bands) top / 100% 10px no-repeat;
+}
+.panel[data-planet="jupiter"] .jv-related-line {
+  margin: 0;
+  font-size: 1.06rem;
+}
+.panel[data-planet="jupiter"] .jv-related-line strong {
+  font-family: var(--jv-display);
+  font-weight: 500;
+  font-size: 1.2rem;
+}
+
+/* 9. Small screens --------------------------------------------------------------
+   Same breakpoint css/space.css uses to turn the panel into a bottom sheet. */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  body[data-planet="jupiter"] .title-name {
+    letter-spacing: 0.12em;
+    margin-right: -0.12em;
+  }
+  body[data-planet="jupiter"] .title-tagline {
+    max-width: 19rem;
+    font-size: 0.98rem;
+  }
+  /* No spare corner on a phone: the hint goes back above the nav, on a dark strip. */
+  body[data-planet="jupiter"] .hint {
+    left: 50%;
+    bottom: 5.9rem;
+    transform: translateX(-50%);
+    max-width: none;
+    white-space: nowrap;
+    padding: 0.25rem 0.7rem;
+    background: rgba(20, 11, 6, 0.6);
+  }
+
+  .panel[data-planet="jupiter"]:not([data-layout="full"]) {
+    border-left: 0;
+    border-top: 1px solid rgba(230, 170, 98, 0.5);
+    border-radius: 0.5rem 0.5rem 0 0;
+    box-shadow: 0 -24px 60px rgba(10, 5, 2, 0.5);
+  }
+  .panel[data-planet="jupiter"] .panel-body {
+    padding-top: 3.3rem;
+  }
+  .panel[data-planet="jupiter"] .panel-close {
+    top: 0.55rem;
+    right: 0.6rem;
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  .panel[data-planet="jupiter"] .jv-mast-line {
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+  }
+  .panel[data-planet="jupiter"] .jv-mast-title {
+    font-size: clamp(2rem, 9.5vw, 2.8rem);
+  }
+  .panel[data-planet="jupiter"] .jv-sides {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+  /* Blotter rows stack: tag + date on one line, then the pitch. */
+  .panel[data-planet="jupiter"] .jv-row {
+    grid-template-columns: 1fr auto;
+    gap: 0.6rem 1rem;
+  }
+  .panel[data-planet="jupiter"] .jv-row-side {
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: start;
+    gap: 0.5rem;
+    padding: 0;
+  }
+  .panel[data-planet="jupiter"] .jv-row-filed {
+    grid-auto-flow: column;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0;
+  }
+  .panel[data-planet="jupiter"] .jv-row-no {
+    font-size: 0.95rem;
+  }
+  .panel[data-planet="jupiter"] .jv-row-side {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .panel[data-planet="jupiter"] .jv-row-filed {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .panel[data-planet="jupiter"] .jv-row-body {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .panel[data-planet="jupiter"] .jv-notes li {
+    padding-left: 2.3rem;
+  }
+  .panel[data-planet="jupiter"] .jv-contents ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* 10. Reduced motion -------------------------------------------------------------
+   css/space.css already shortens every animation. The tape must not move at all,
+   and the drawn-in pieces should simply be there. */
+@media (prefers-reduced-motion: reduce) {
+  .panel[data-planet="jupiter"] .jv-tape-run {
+    animation: none;
+  }
+  .panel[data-planet="jupiter"] .jv-gap-bar--headline,
+  .panel[data-planet="jupiter"] .jv-gap-fill,
+  .panel[data-planet="jupiter"] .jv-gap-void,
+  .panel[data-planet="jupiter"] .jv-frontier-curve {
+    animation: none;
+  }
+}

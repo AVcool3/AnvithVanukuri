@@ -24,7 +24,7 @@ export const profile = {
   // "01 · Notes". Each string becomes a paragraph.
   about: [
     "I study Mathematical Methods in the Social Sciences and Computer Science at Northwestern. The through-line in what I do is measurement: I started out fitting orbits to double stars with Monte Carlo methods in a community-college physics lab, and I now spend most of my time sizing positions for a student fund, doing diligence on private companies, and building a tool that turns an investor's opinion into a number.",
-    "Most of the questions I care about outside of that come from Hindu philosophy: what duty asks of you, why people suffer, and whether a good outcome can justify a bad act. I don't think karma alone explains suffering, and I side with Joseph Dowd that Krishna's hardest choices in the Mahabharata make sense once you read him as maximizing dharma.",
+    "Away from the numbers, most of the questions I care about come from Hindu philosophy: what duty asks of you, why people suffer, and whether a good outcome can justify a bad act. I don't think karma alone explains suffering, and I side with Joseph Dowd that Krishna's hardest choices in the Mahabharata make sense once you read him as maximizing dharma.",
     "Markets raise a similar question for me. When I pitch a stock, I look for the gap between the headline number and what's actually locked in.",
   ],
 

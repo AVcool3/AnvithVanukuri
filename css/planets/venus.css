@@ -1,1 +1,891 @@
-/* Venus — styles for this planet (filled in by its own design). */
+/* ==========================================================================
+   css/planets/venus.css  —  VENUS · RESEARCH
+   --------------------------------------------------------------------------
+   The look of Venus: an observatory logbook. Vellum pages, sepia ink, brass
+   rules, and dark "engraved" plates with gold lines.
+
+   Everything here only applies while you are at Venus: every rule starts with
+   body[data-planet="venus"], .panel[data-planet="venus"] or
+   .marker[data-planet="venus"].
+
+   Contents (search for the number to jump):
+     0. Tokens (colors, fonts, panel width)   -> change the look here first
+     1. Mood layer (the golden haze over the scene)
+     2. Title
+     3. Markers
+     4. Panel shell (the vellum page, the close button)
+     5. Page head (running head, big title, ornament)
+     6. Sections, labels, body text, drop cap
+     7. Plates (the dark engraved drawings)
+     8. Catalogue entries (one per paper)
+     9. Pull quote
+    10. Definitions + the designation slip (double star panel)
+    11. Jump buttons
+    12. Small screens
+    13. Reduced motion
+
+   Class names that start with "vn-" are created in js/planets/venus.js
+   (section 10, PANELS).
+   ========================================================================== */
+
+/* 0. Tokens ---------------------------------------------------------------- */
+body[data-planet="venus"],
+.panel[data-planet="venus"] {
+  --vn-vellum: #ecdfc2; /* the page */
+  --vn-vellum-deep: #dccaa2; /* the page's darker edges */
+  --vn-ink: #2a1d11; /* main text: sepia-black */
+  --vn-ink-soft: #5a4630; /* secondary text */
+  --vn-rubric: #8a2d1a; /* the red an old printer used for headings */
+  --vn-brass: #94702a; /* rules and borders on the page */
+  --vn-gold: #e3bf6c; /* lines on the dark plates, text over the scene */
+  --vn-cream: #f6e9c8; /* text over the scene */
+  --vn-plate: #18110a; /* background of the dark plates */
+
+  --vn-display: "Cormorant Garamond", "Cormorant", "EB Garamond", Georgia, serif;
+  --vn-body: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --vn-type: "Courier Prime", "Courier New", Courier, monospace; /* typewriter, for catalog numbers */
+}
+body[data-planet="venus"] {
+  --panel-w: min(45vw, 41rem); /* width of the side panel on wide screens */
+}
+
+/* 1. Mood layer -------------------------------------------------------------
+   A golden haze that thickens toward the edges of the screen, as if you were
+   looking through the top of the atmosphere. "screen" makes it add light
+   instead of covering the picture. Raise the alpha values for a thicker haze. */
+body[data-planet="venus"] .ambient {
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 62% 60% at 50% 58%, transparent 52%, rgba(196, 128, 30, 0.1) 80%, rgba(170, 96, 18, 0.2) 100%),
+    linear-gradient(180deg, rgba(150, 92, 20, 0.1), transparent 30%, transparent 62%, rgba(176, 100, 16, 0.2) 100%);
+  animation: vn-haze 14s ease-in-out infinite alternate;
+}
+@keyframes vn-haze {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 2. Title ------------------------------------------------------------------ */
+body[data-planet="venus"] .title-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 0.2rem;
+  font-family: var(--vn-display);
+  font-size: 1.02rem;
+  font-weight: 500;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.34em;
+  text-transform: none;
+  color: var(--vn-gold);
+}
+/* The thin brass rules either side of the kicker. */
+body[data-planet="venus"] .title-kicker::before,
+body[data-planet="venus"] .title-kicker::after {
+  content: "";
+  width: clamp(1.5rem, 5vw, 4rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--vn-gold));
+}
+body[data-planet="venus"] .title-kicker::after {
+  transform: scaleX(-1);
+}
+body[data-planet="venus"] .title-name {
+  font-family: var(--vn-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(3.4rem, 7.4vw, 6.4rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  /* Cream at the top of the letters, deepening to gold at the bottom. */
+  background: linear-gradient(180deg, #fff8e2 18%, #f3d589 62%, #cf9a3e 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 28px rgba(20, 10, 2, 0.8));
+  padding: 0 0.12em 0.08em; /* room for the italic's overhang so it isn't clipped */
+}
+body[data-planet="venus"] .title-tagline {
+  max-width: 30rem;
+  margin-top: 0.35rem;
+  font-family: var(--vn-body);
+  font-size: 1.1rem;
+  line-height: 1.4;
+  color: rgba(246, 233, 200, 0.8);
+}
+
+/* 3. Markers ----------------------------------------------------------------
+   A small four-pointed star for the dot and a brass-edged label beside it. */
+.marker[data-planet="venus"] .marker-dot {
+  top: -8px;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  background: #ffe6a3;
+  box-shadow: none;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.marker[data-planet="venus"] .marker-dot::after {
+  display: none; /* the shared round pulse is replaced by the ring below */
+}
+.marker[data-planet="venus"]::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--vn-gold);
+  border-radius: 50%;
+  animation: marker-pulse 3.2s ease-out infinite;
+}
+.marker[data-planet="venus"] .marker-text {
+  left: 18px;
+  top: -1.2rem;
+  gap: 0;
+  padding: 0.34rem 0.85rem 0.42rem;
+  border: 1px solid rgba(227, 191, 108, 0.6);
+  border-radius: 2px;
+  background: rgba(26, 17, 8, 0.8);
+  /* A second, fainter line just inside the first: a double rule. */
+  box-shadow:
+    inset 0 0 0 2px rgba(26, 17, 8, 0.9),
+    inset 0 0 0 3px rgba(227, 191, 108, 0.22),
+    0 6px 20px -8px rgba(0, 0, 0, 0.8);
+}
+.marker[data-planet="venus"] .marker-text strong {
+  font-family: var(--vn-display);
+  font-size: 1.04rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.16em;
+  text-transform: none;
+  line-height: 1.15;
+  color: var(--vn-cream);
+}
+.marker[data-planet="venus"] .marker-text small {
+  font-family: var(--vn-body);
+  font-size: 0.86rem;
+  line-height: 1.2;
+  color: rgba(246, 233, 200, 0.72);
+}
+/* The balloon sits low on the left of the globe: its label opens to the left,
+   over empty sky, so it doesn't cover the planet. (Phones keep it on the right.) */
+@media (min-width: 761px) {
+  .marker[data-planet="venus"][data-hotspot="portfolio"] .marker-text {
+    left: auto;
+    right: 18px;
+    text-align: right;
+  }
+  .marker[data-planet="venus"][data-hotspot="portfolio"]:hover .marker-text,
+  .marker[data-planet="venus"][data-hotspot="portfolio"]:focus-visible .marker-text,
+  .marker[data-planet="venus"][data-hotspot="portfolio"].is-hover .marker-text {
+    transform: translateX(-4px);
+  }
+}
+.marker[data-planet="venus"]:hover .marker-text,
+.marker[data-planet="venus"]:focus-visible .marker-text,
+.marker[data-planet="venus"].is-hover .marker-text {
+  border-color: #ffe6a3;
+  background: rgba(40, 26, 10, 0.94);
+}
+
+/* 4. Panel shell ------------------------------------------------------------
+   The page itself: vellum with a little grain, darker toward the edges, and a
+   double brass rule down the side where it meets the scene. */
+.panel[data-planet="venus"] {
+  color: var(--vn-ink);
+  background-color: var(--vn-vellum);
+  background-image:
+    /* paper grain: a tiny noise pattern drawn as an inline SVG */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.24  0 0 0 0 0.1  0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(150, 110, 50, 0.22) 100%),
+    linear-gradient(180deg, #f1e6cc, var(--vn-vellum) 30%, var(--vn-vellum-deep));
+  border-left: 0;
+  box-shadow:
+    -1px 0 0 var(--vn-brass),
+    -4px 0 0 var(--vn-vellum),
+    -5px 0 0 var(--vn-brass),
+    -30px 0 70px rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.panel[data-planet="venus"] .panel-body {
+  padding: 3.6rem clamp(1.4rem, 3.2vw, 3rem) 3.5rem;
+  font-family: var(--vn-body);
+  font-size: 1.12rem;
+  line-height: 1.52;
+  scrollbar-color: rgba(42, 29, 17, 0.35) transparent;
+}
+.panel[data-planet="venus"] .panel-close {
+  border-color: rgba(42, 29, 17, 0.45);
+  background: #f1e6cc;
+  color: var(--vn-ink);
+  /* A soft halo of page colour, so text that scrolls underneath the button
+     fades out around it instead of colliding with the circle. */
+  box-shadow: 0 0 0 4px rgba(238, 226, 198, 0.9), 0 0 8px 5px rgba(238, 226, 198, 0.4);
+}
+.panel[data-planet="venus"] .panel-close:hover {
+  border-color: var(--vn-rubric);
+}
+/* The shared gold focus ring is too pale on a cream page. */
+.panel[data-planet="venus"] :focus-visible {
+  outline-color: var(--vn-rubric);
+}
+.panel[data-planet="venus"] ::selection {
+  background: rgba(138, 45, 26, 0.22);
+}
+/* Text only screen readers hear (e.g. "opens in a new tab"). */
+.panel[data-planet="venus"] .vn-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.panel[data-planet="venus"] .vn-page {
+  max-width: 35rem;
+  margin: 0 auto;
+}
+
+/* 5. Page head --------------------------------------------------------------- */
+/* The running head: two short lines in small caps with a rule beneath, as at
+   the top of a journal page. */
+.panel[data-planet="venus"] .vn-running {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  margin: 0 3rem 1.6rem 0; /* the right margin keeps clear of the close button */
+  padding-bottom: 0.45rem;
+  border-bottom: 3px double var(--vn-brass);
+  font-family: var(--vn-display);
+  font-size: 0.94rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.16em;
+  color: var(--vn-ink-soft);
+}
+/* On narrower panels the second half is cut short with an ellipsis instead of overflowing. */
+.panel[data-planet="venus"] .vn-running span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel[data-planet="venus"] .vn-title {
+  margin: 0;
+  font-family: var(--vn-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2.9rem, 5.4vw, 4.3rem);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  color: var(--vn-ink);
+}
+.panel[data-planet="venus"] .vn-lead {
+  max-width: 29rem;
+  margin: 0.9rem 0 0;
+  font-style: italic;
+  font-size: 1.22rem;
+  line-height: 1.4;
+  color: var(--vn-ink-soft);
+}
+/* A rule with a small star in the middle. */
+.panel[data-planet="venus"] .vn-ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1.5rem 0 0.4rem;
+  color: var(--vn-rubric);
+  font-size: 0.8rem;
+  line-height: 1;
+}
+.panel[data-planet="venus"] .vn-ornament::before,
+.panel[data-planet="venus"] .vn-ornament::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--vn-brass);
+  opacity: 0.7;
+}
+
+/* 6. Sections, labels, body text --------------------------------------------- */
+.panel[data-planet="venus"] .vn-section {
+  margin-top: 1.9rem;
+}
+.panel[data-planet="venus"] .vn-section p {
+  margin: 0 0 0.85rem;
+}
+/* Section headings: small red capitals with a brass line running off to the right. */
+.panel[data-planet="venus"] .vn-label {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 0.9rem;
+  font-family: var(--vn-display);
+  font-size: 1.06rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.22em;
+  color: var(--vn-rubric);
+}
+.panel[data-planet="venus"] .vn-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--vn-brass);
+  opacity: 0.55;
+}
+/* The big first letter of an opening paragraph. */
+.panel[data-planet="venus"] .vn-dropcap::first-letter {
+  float: left;
+  margin: 0.06em 0.09em 0 0;
+  font-family: var(--vn-display);
+  font-weight: 500;
+  font-size: 3.55em;
+  line-height: 0.74;
+  color: var(--vn-rubric);
+}
+.panel[data-planet="venus"] .vn-small {
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--vn-ink-soft);
+}
+
+/* 7. Plates -------------------------------------------------------------------
+   The drawings. The plate is dark with gold lines, like an engraved star chart.
+   The SVG's parts use a few shared classes:
+     .ink = main line   .faint = light line   .fill = solid   .label = text   */
+.panel[data-planet="venus"] .vn-plate {
+  margin: 2rem 0 0;
+}
+.panel[data-planet="venus"] .vn-plate-art {
+  padding: 0.35rem;
+  color: var(--vn-gold); /* the line color: every stroke uses currentColor */
+  background: radial-gradient(ellipse at 50% 45%, #2a1c0d, var(--vn-plate) 75%);
+  border: 1px solid #000;
+  box-shadow:
+    0 0 0 1px var(--vn-brass),
+    0 14px 26px -16px rgba(42, 29, 17, 0.75);
+}
+.panel[data-planet="venus"] .vn-plate svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.panel[data-planet="venus"] .vn-plate .ink {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.panel[data-planet="venus"] .vn-plate .thin {
+  stroke-width: 0.8;
+}
+.panel[data-planet="venus"] .vn-plate .heavy {
+  stroke-width: 2.4;
+}
+.panel[data-planet="venus"] .vn-plate .faint {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.7;
+  opacity: 0.4;
+}
+.panel[data-planet="venus"] .vn-plate .dashed {
+  stroke-dasharray: 2 4;
+}
+.panel[data-planet="venus"] .vn-plate .fill {
+  fill: currentColor;
+  stroke: none;
+}
+.panel[data-planet="venus"] .vn-plate .frame {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  opacity: 0.75;
+}
+.panel[data-planet="venus"] .vn-plate .frame.thin {
+  stroke-width: 0.6;
+  opacity: 0.5;
+}
+.panel[data-planet="venus"] .vn-plate .ray {
+  fill: none;
+  stroke: #fff4d2;
+  stroke-width: 0.9;
+  opacity: 0.6;
+}
+.panel[data-planet="venus"] .vn-plate .hatch {
+  fill: currentColor;
+  opacity: 0.3;
+}
+.panel[data-planet="venus"] .vn-plate text {
+  fill: #f3dfa9;
+  font-family: var(--vn-display);
+  font-size: 15px;
+  font-weight: 500;
+}
+.panel[data-planet="venus"] .vn-plate text.italic {
+  font-style: italic;
+}
+.panel[data-planet="venus"] .vn-plate text.caps {
+  font-size: 12px;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.3em;
+  opacity: 0.75;
+}
+.panel[data-planet="venus"] .vn-plate text.symbol {
+  font-style: italic;
+  font-size: 22px;
+  fill: #fff4d2;
+}
+/* The small crosses the companion leaves behind: each fades in when it is drawn. */
+.panel[data-planet="venus"] .vn-plate .vn-eye-mark {
+  opacity: 0.6;
+  animation: vn-mark 1.2s ease-out;
+}
+@keyframes vn-mark {
+  from {
+    opacity: 0;
+  }
+}
+.panel[data-planet="venus"] .vn-plate figcaption {
+  margin: 0.75rem auto 0;
+  max-width: 30rem;
+  font-style: italic;
+  font-size: 0.98rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--vn-ink-soft);
+}
+.panel[data-planet="venus"] .vn-plate-no {
+  font-style: normal;
+  font-family: var(--vn-display);
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.14em;
+  color: var(--vn-rubric);
+}
+
+/* 8. Catalogue entries ---------------------------------------------------------
+   One paper = one entry: a red roman numeral on the left, the details on the right. */
+.panel[data-planet="venus"] .vn-card {
+  display: grid;
+  grid-template-columns: 3.3rem minmax(0, 1fr);
+  gap: 0 1rem;
+  padding: 1.25rem 0 1.5rem;
+  border-top: 1px solid rgba(148, 112, 42, 0.55);
+}
+.panel[data-planet="venus"] .vn-card:first-of-type {
+  border-top: 0;
+  padding-top: 0.2rem;
+}
+.panel[data-planet="venus"] .vn-card-no {
+  margin: 0;
+  font-family: var(--vn-display);
+  font-size: 2.5rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--vn-rubric);
+}
+.panel[data-planet="venus"] .vn-card-no small {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.2em;
+  color: var(--vn-ink-soft);
+}
+/* Where and when it appeared, typed like a catalog card. */
+.panel[data-planet="venus"] .vn-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.1rem 1rem;
+  margin: 0.1rem 0 0.55rem;
+  font-family: var(--vn-type);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vn-ink-soft);
+}
+.panel[data-planet="venus"] .vn-card-date {
+  color: var(--vn-rubric);
+}
+.panel[data-planet="venus"] .vn-card-title {
+  margin: 0 0 0.55rem;
+  font-family: var(--vn-display);
+  font-size: 1.72rem;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+/* Catalog designations such as "WDS 21555+1053", typed. */
+.panel[data-planet="venus"] .vn-desig {
+  font-family: var(--vn-type);
+  font-size: 0.68em;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+  padding: 0.08em 0.3em 0;
+  background: rgba(42, 29, 17, 0.07);
+  border-bottom: 1px dashed rgba(42, 29, 17, 0.45);
+}
+.panel[data-planet="venus"] .vn-card-text {
+  margin: 0 0 0.7rem;
+}
+.panel[data-planet="venus"] .vn-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.05rem 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-family: var(--vn-display);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.1em;
+  color: var(--vn-ink-soft);
+}
+.panel[data-planet="venus"] .vn-tags li:not(:last-child)::after {
+  content: "·";
+  margin: 0 0.5em;
+  color: var(--vn-brass);
+}
+/* "read the paper (pdf)": a stamped, double-ruled button. */
+.panel[data-planet="venus"] .vn-read {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.5rem 1rem 0.55rem;
+  border: 1px solid var(--vn-rubric);
+  box-shadow:
+    inset 0 0 0 2px var(--vn-vellum),
+    inset 0 0 0 3px rgba(138, 45, 26, 0.45);
+  font-family: var(--vn-display);
+  font-size: 1.08rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  color: var(--vn-rubric);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+.panel[data-planet="venus"] .vn-read:hover,
+.panel[data-planet="venus"] .vn-read:focus-visible {
+  background: var(--vn-rubric);
+  color: #f6ead0;
+  box-shadow:
+    inset 0 0 0 2px var(--vn-rubric),
+    inset 0 0 0 3px rgba(246, 234, 208, 0.5);
+}
+.panel[data-planet="venus"] .vn-read-arrow {
+  font-family: var(--vn-body);
+  transition: transform 0.3s var(--ease);
+}
+.panel[data-planet="venus"] .vn-read:hover .vn-read-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* 9. Pull quote ---------------------------------------------------------------- */
+.panel[data-planet="venus"] .vn-quote {
+  position: relative;
+  margin: 2.6rem 0 0;
+  padding: 1.1rem 0.5rem 1.3rem;
+  border-top: 3px double var(--vn-brass);
+  border-bottom: 3px double var(--vn-brass);
+  text-align: center;
+}
+/* The large opening quotation mark above the text. */
+.panel[data-planet="venus"] .vn-quote::before {
+  content: "\201C";
+  display: block;
+  height: 1.9rem;
+  font-family: var(--vn-display);
+  font-size: 4.2rem;
+  line-height: 1;
+  color: var(--vn-rubric);
+}
+.panel[data-planet="venus"] .vn-quote p {
+  margin: 0;
+  font-family: var(--vn-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.45rem, 2.3vw, 1.8rem);
+  line-height: 1.26;
+  text-wrap: balance;
+}
+.panel[data-planet="venus"] .vn-quote footer {
+  margin-top: 0.9rem;
+  font-family: var(--vn-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.2em;
+  color: var(--vn-ink-soft);
+}
+
+/* 10. Definitions + designation slip (double star panel) ------------------------- */
+.panel[data-planet="venus"] .vn-defs {
+  display: grid;
+  grid-template-columns: minmax(8.4rem, auto) minmax(0, 1fr);
+  gap: 0.75rem 1.1rem;
+  margin: 0;
+}
+.panel[data-planet="venus"] .vn-defs dt {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-family: var(--vn-display);
+  font-size: 1.04rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.12em;
+}
+.panel[data-planet="venus"] .vn-symbol {
+  width: 1.3rem;
+  font-family: var(--vn-display);
+  font-style: italic;
+  font-variant-caps: normal;
+  font-size: 1.7rem;
+  line-height: 0.9;
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--vn-rubric);
+}
+.panel[data-planet="venus"] .vn-defs dd {
+  margin: 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dotted rgba(148, 112, 42, 0.7);
+}
+/* "WDS 21555+1053" split into its three parts, like a typed index slip. */
+.panel[data-planet="venus"] .vn-slip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  justify-content: start;
+  gap: 0 0.4rem;
+  margin: 0 0 0.9rem;
+  padding: 0.95rem 1.1rem 0.85rem;
+  background: rgba(255, 250, 235, 0.55);
+  border: 1px solid rgba(42, 29, 17, 0.3);
+  box-shadow: 0 8px 16px -12px rgba(42, 29, 17, 0.6);
+}
+.panel[data-planet="venus"] .vn-slip-part {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0 0.7rem 0 0;
+}
+.panel[data-planet="venus"] .vn-slip-code {
+  justify-self: start;
+  padding-bottom: 0.15rem;
+  border-bottom: 2px solid var(--vn-rubric);
+  font-family: var(--vn-type);
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.panel[data-planet="venus"] .vn-slip-meaning {
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  color: var(--vn-ink-soft);
+}
+.panel[data-planet="venus"] .vn-slip-value {
+  font-family: var(--vn-type);
+  font-size: 0.86rem;
+  color: var(--vn-rubric);
+}
+
+/* 11. Jump buttons ----------------------------------------------------------------
+   The buttons at the foot of a page that lead to another marker or planet. */
+.panel[data-planet="venus"] .vn-jumps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.7rem;
+  margin-top: 2.2rem;
+}
+.panel[data-planet="venus"] .vn-onward .vn-jumps {
+  margin-top: 1rem;
+}
+.panel[data-planet="venus"] .vn-jump {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 0.8rem;
+  padding: 0.7rem 1rem 0.75rem;
+  border: 1px solid rgba(42, 29, 17, 0.55);
+  background: rgba(255, 250, 235, 0.35);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+.panel[data-planet="venus"] .vn-jump-label {
+  font-family: var(--vn-display);
+  font-size: 1.08rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  color: var(--vn-ink);
+}
+.panel[data-planet="venus"] .vn-jump-note {
+  grid-column: 1;
+  font-family: var(--vn-body);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  color: var(--vn-ink-soft);
+}
+.panel[data-planet="venus"] .vn-jump-arrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 1.3rem;
+  color: var(--vn-rubric);
+  transition: transform 0.4s var(--ease);
+}
+.panel[data-planet="venus"] .vn-jump:hover,
+.panel[data-planet="venus"] .vn-jump:focus-visible {
+  border-color: var(--vn-rubric);
+  background: rgba(255, 250, 235, 0.8);
+}
+.panel[data-planet="venus"] .vn-jump:hover .vn-jump-arrow {
+  transform: translateX(4px);
+}
+
+/* 12. Small screens ----------------------------------------------------------------- */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  body[data-planet="venus"] .title-kicker {
+    font-size: 0.92rem;
+    letter-spacing: 0.26em;
+  }
+  body[data-planet="venus"] .title-name {
+    font-size: clamp(2.9rem, 13vw, 4rem);
+  }
+  body[data-planet="venus"] .title-tagline {
+    max-width: 19.5rem;
+    margin-top: 0.15rem;
+    font-size: 0.96rem;
+    line-height: 1.35;
+  }
+
+  /* Markers: on a narrow screen a label beside its dot runs off the edge, so the
+     labels for the airship and the balloon sit centered above their dots, and the
+     double star's label opens to the left of its circle. */
+  .marker[data-planet="venus"] .marker-text {
+    left: 0;
+    top: auto;
+    bottom: 15px;
+    padding: 0.26rem 0.65rem 0.32rem;
+    transform: translateX(-50%);
+  }
+  .marker[data-planet="venus"]:hover .marker-text,
+  .marker[data-planet="venus"]:focus-visible .marker-text,
+  .marker[data-planet="venus"].is-hover .marker-text {
+    transform: translateX(-50%) translateY(-3px);
+  }
+  .marker[data-planet="venus"][data-hotspot="binary"] .marker-text,
+  .marker[data-planet="venus"][data-hotspot="binary"]:hover .marker-text,
+  .marker[data-planet="venus"][data-hotspot="binary"]:focus-visible .marker-text {
+    left: auto;
+    right: 16px;
+    bottom: auto;
+    top: -0.95rem;
+    transform: none;
+  }
+  .marker[data-planet="venus"] .marker-text strong {
+    font-size: 0.95rem;
+    letter-spacing: 0.13em;
+  }
+
+  /* The page becomes a sheet rising from the bottom: the double rule moves to its top edge. */
+  .panel[data-planet="venus"]:not([data-layout="full"]) {
+    border-top: 0;
+    border-radius: 0.5rem 0.5rem 0 0;
+    box-shadow:
+      0 -1px 0 var(--vn-brass),
+      0 -4px 0 var(--vn-vellum),
+      0 -5px 0 var(--vn-brass),
+      0 -24px 50px rgba(0, 0, 0, 0.5);
+  }
+  .panel[data-planet="venus"] .panel-body {
+    padding: 2.5rem 1.15rem 3rem;
+    font-size: 1.08rem;
+  }
+  .panel[data-planet="venus"] .vn-running {
+    font-size: 0.88rem;
+    letter-spacing: 0.14em;
+    margin-bottom: 1.2rem;
+  }
+  .panel[data-planet="venus"] .vn-running span:last-child {
+    display: none; /* no room for the second half of the running head */
+  }
+  .panel[data-planet="venus"] .vn-lead {
+    font-size: 1.12rem;
+  }
+  .panel[data-planet="venus"] .vn-card {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0 0.7rem;
+  }
+  .panel[data-planet="venus"] .vn-card-no {
+    font-size: 1.9rem;
+  }
+  .panel[data-planet="venus"] .vn-card-title {
+    font-size: 1.5rem;
+  }
+  .panel[data-planet="venus"] .vn-plate text {
+    font-size: 17px; /* the drawings shrink on a phone, so their labels grow a little */
+  }
+  .panel[data-planet="venus"] .vn-plate text.caps {
+    font-size: 13px;
+  }
+  .panel[data-planet="venus"] .vn-defs {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+  .panel[data-planet="venus"] .vn-defs dd {
+    margin-bottom: 0.6rem;
+  }
+  /* The designation slip: one part per row, code on the left, meaning on the right. */
+  .panel[data-planet="venus"] .vn-slip {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .panel[data-planet="venus"] .vn-slip-part {
+    grid-template-columns: 5.6rem 1fr;
+    align-items: baseline;
+    gap: 0.1rem 0.6rem;
+  }
+  .panel[data-planet="venus"] .vn-slip-value {
+    grid-column: 2;
+  }
+}
+
+/* 13. Reduced motion ------------------------------------------------------------------
+   css/space.css already shortens every animation for people who ask for less
+   motion. These stop the ones that would otherwise loop. */
+@media (prefers-reduced-motion: reduce) {
+  body[data-planet="venus"] .ambient,
+  .marker[data-planet="venus"]::before {
+    animation: none;
+  }
+  .marker[data-planet="venus"]::before {
+    opacity: 0.5;
+  }
+}

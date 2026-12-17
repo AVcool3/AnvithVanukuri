@@ -1,1 +1,1242 @@
-/* Earth — styles for this planet (filled in by its own design). */
+/* ==========================================================================
+   css/planets/earth.css  —  EARTH'S DESIGN  ("me + philosophy")
+   --------------------------------------------------------------------------
+   Earth is the warm, hand-made planet: the panels are sheets of paper, the
+   markers are plant tags, the answers are in handwriting.
+   Every rule starts with body[data-planet="earth"], .panel[data-planet="earth"]
+   or .marker[data-planet="earth"], so nothing here can leak onto another planet.
+
+   Contents (search for the number to jump):
+     0. Tokens (paper, ink, fonts)        -> change Earth's colors here
+     1. Landing: title, tagline, hint, mood layer
+     2. Markers (the paper tags floating over the planet)
+     3. Panel shell (the sheet of paper + close button)
+     4. Shared bits inside panels (kickers, tags, the leaf ornament)
+     5. Philosophy  (.leafbook)   the tree's own manuscript
+     6. About me    (.fieldnotes) notes from the cabin
+     7. Say hello   (.postcard)   a card from the lighthouse
+     8. Small screens
+     9. Reduced motion
+   The HTML these rules style is built in js/planets/earth.js, section 10.
+   ========================================================================== */
+
+/* 0. Tokens ---------------------------------------------------------------- */
+body[data-planet="earth"],
+.panel[data-planet="earth"] {
+  --e-paper: #f3e9d3; /* the sheet */
+  --e-paper-deep: #e7d9b8; /* palm-leaf strips, cards */
+  --e-ink: #2a2118; /* main text */
+  --e-ink-soft: #5d4e3d; /* secondary text */
+  --e-rule: rgba(42, 33, 24, 0.2); /* hairlines */
+  --e-red: #a63a22; /* vermilion: numerals, links, the verse */
+  --e-green: #2f5d34; /* leaf green: handwriting, ornaments */
+  --e-gold: #8a5f10; /* cord, small labels */
+  --e-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive; /* his answers */
+  --e-deva: "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", "Kohinoor Devanagari", serif;
+}
+body[data-planet="earth"] {
+  --panel-w: min(48vw, 44rem); /* width of the side panel */
+  --e-title-top: clamp(1.2rem, 3.4vh, 2.2rem); /* where the kicker starts */
+}
+
+/* 1. Landing ---------------------------------------------------------------
+   The name is set as large as the screen allows, directly above the tree.
+   On wide screens the one-line statement moves to the left of the planet so
+   nothing sits between the name and the tree.                              */
+body[data-planet="earth"] .title {
+  top: var(--e-title-top);
+  left: 0;
+  width: 100vw;
+  transform: none;
+}
+body[data-planet="earth"].is-loading .title,
+body[data-planet="earth"].is-traveling .title,
+body[data-planet="earth"].has-panel .title {
+  transform: translateY(-0.8rem);
+}
+body[data-planet="earth"] .title-kicker {
+  margin: 0 0 clamp(0.2rem, 0.8vh, 0.6rem);
+  padding: 0 1rem;
+  letter-spacing: 0.26em;
+  color: rgba(239, 233, 220, 0.72);
+}
+body[data-planet="earth"] .title-name {
+  /* The size follows whichever is tighter: the width or the height of the screen. */
+  font-size: min(11vw, 17vh);
+  font-weight: 300;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: #f6efe0;
+  text-shadow:
+    0 0 60px rgba(120, 170, 255, 0.22),
+    0 2px 40px rgba(4, 5, 10, 0.8);
+}
+body[data-planet="earth"] .title-tagline {
+  font-family: var(--font-display);
+  font-weight: 300;
+  color: rgba(239, 233, 220, 0.78);
+}
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
+  body[data-planet="earth"] .title-tagline {
+    position: absolute;
+    /* Left of the planet, about level with its middle. */
+    top: calc(53vh - var(--e-title-top));
+    left: clamp(1.6rem, 6.5vw, 7rem);
+    width: min(21vw, 17.5rem);
+    margin: 0;
+    padding-top: 1.1rem;
+    text-align: left;
+    font-size: clamp(1.05rem, 1.55vw, 1.3rem);
+    line-height: 1.42;
+  }
+  /* A short gold rule above it, like a caption in a museum. */
+  body[data-planet="earth"] .title-tagline::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2.4rem;
+    height: 1px;
+    background: var(--accent);
+  }
+}
+
+/* The "drag to turn" hint sits in the bottom-right corner, out of the planet's way. */
+body[data-planet="earth"] .hint {
+  left: auto;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: 1.5rem;
+  transform: none;
+  color: rgba(239, 233, 220, 0.5);
+}
+/* On windows too narrow for the corner (the hint would run into the planet
+   picker), it goes back to the middle, just above the picker. */
+@media (max-width: 1200px) {
+  body[data-planet="earth"] .hint {
+    left: 50%;
+    right: auto;
+    bottom: 5.5rem;
+    transform: translateX(-50%);
+    text-shadow: 0 0 8px #04050a, 0 0 3px #04050a;
+  }
+}
+
+/* Mood: a breath of warm sunlight from the upper left, and a soft vignette. */
+body[data-planet="earth"] .ambient {
+  background:
+    radial-gradient(70vmax 60vmax at 0% 0%, rgba(255, 200, 130, 0.1), transparent 62%),
+    radial-gradient(ellipse at 50% 58%, transparent 52%, rgba(4, 5, 10, 0.6) 100%);
+}
+
+/* 2. Markers ---------------------------------------------------------------
+   Each marker is a glowing seed with a paper plant-tag tied to it.
+   ([data-hotspot] keeps these rules off the "Earth" label you see from other planets.) */
+.marker[data-planet="earth"][data-hotspot] .marker-dot {
+  background: #ffe2a0;
+  box-shadow:
+    0 0 0 3px rgba(4, 5, 10, 0.35),
+    0 0 14px 3px rgba(255, 186, 84, 0.75);
+}
+.marker[data-planet="earth"][data-hotspot] .marker-dot::after {
+  border-color: #ffd98a;
+}
+.marker[data-planet="earth"][data-hotspot] .marker-text {
+  left: 24px;
+  top: -1.15rem;
+  padding: 0.34rem 0.85rem 0.4rem 1.25rem;
+  border: 0;
+  border-radius: 2px 9px 9px 2px;
+  background: linear-gradient(180deg, #f7eedb, #eadcbc);
+  color: #2a2118;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    0 8px 22px -6px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  /* The tag's pointed end, toward the seed. */
+  clip-path: polygon(0.6rem 0, 100% 0, 100% 100%, 0.6rem 100%, 0 50%);
+}
+/* The punched hole in the tag. */
+.marker[data-planet="earth"][data-hotspot] .marker-text::before {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #3a2c1e;
+}
+.marker[data-planet="earth"][data-hotspot] .marker-text strong {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.98rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.marker[data-planet="earth"][data-hotspot] .marker-text small {
+  margin-top: -0.1rem;
+  font-size: 0.8rem;
+  color: #5d4e3d;
+}
+.marker[data-planet="earth"][data-hotspot]:hover .marker-text,
+.marker[data-planet="earth"][data-hotspot]:focus-visible .marker-text,
+.marker[data-planet="earth"][data-hotspot].is-hover .marker-text {
+  background: linear-gradient(180deg, #fff8e6, #f3e3bd);
+  transform: translateX(5px) rotate(-1.5deg);
+}
+/* The tree's tag opens to the left, so the three tags fan out around the planet. */
+.marker[data-planet="earth"][data-hotspot="philosophy"] .marker-text {
+  left: auto;
+  right: 24px;
+  padding: 0.34rem 1.25rem 0.4rem 0.85rem;
+  border-radius: 9px 2px 2px 9px;
+  text-align: right;
+  clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, 0 100%);
+}
+.marker[data-planet="earth"][data-hotspot="philosophy"] .marker-text::before {
+  left: auto;
+  right: 0.55rem;
+}
+.marker[data-planet="earth"][data-hotspot="philosophy"]:hover .marker-text,
+.marker[data-planet="earth"][data-hotspot="philosophy"]:focus-visible .marker-text,
+.marker[data-planet="earth"][data-hotspot="philosophy"].is-hover .marker-text {
+  transform: translateX(-5px) rotate(1.5deg);
+}
+/* While its panel is open a marker's seed fades too, so nothing sits on the tree. */
+.marker[data-planet="earth"][data-hotspot].is-open .marker-dot {
+  opacity: 0;
+}
+
+/* 3. Panel shell -------------------------------------------------------------
+   A sheet of warm paper with a slightly uneven (deckled) left edge.       */
+.panel[data-planet="earth"] {
+  border-left: 0;
+  background-color: var(--e-paper);
+  background-image:
+    /* paper grain */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .36  0 0 0 0 .27  0 0 0 0 .14  0 0 0 .11 0'/></filter><rect width='260' height='260' filter='url(%23n)'/></svg>"),
+    /* a warm stain in one corner, a cooler one in the other */
+    radial-gradient(60rem 40rem at 110% -10%, rgba(214, 170, 96, 0.26), transparent 60%),
+    radial-gradient(40rem 50rem at -20% 110%, rgba(120, 140, 96, 0.16), transparent 60%);
+  color: var(--e-ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  clip-path: polygon(
+    5px 0, 2px 4%, 6px 9%, 1px 14%, 4px 19%, 0 25%, 5px 31%, 2px 36%, 6px 42%, 1px 48%, 4px 54%, 0 60%,
+    5px 66%, 2px 71%, 6px 77%, 1px 83%, 4px 89%, 0 94%, 4px 100%, 100% 100%, 100% 0
+  );
+}
+.panel[data-planet="earth"] .panel-body {
+  padding: 4.4rem clamp(1.5rem, 3.4vw, 3.2rem) 4rem;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  scrollbar-color: rgba(42, 33, 24, 0.3) transparent;
+}
+.panel[data-planet="earth"] .panel-close {
+  border-color: rgba(42, 33, 24, 0.35);
+  background: rgba(243, 233, 211, 0.9);
+  color: var(--e-ink);
+}
+.panel[data-planet="earth"] .panel-close:hover {
+  border-color: var(--e-red);
+  color: var(--e-red);
+}
+.panel[data-planet="earth"] :focus-visible {
+  outline-color: var(--e-red);
+}
+.panel[data-planet="earth"] ::selection {
+  background: rgba(242, 184, 75, 0.5);
+}
+
+/* 4. Shared bits inside panels ------------------------------------------------ */
+.panel[data-planet="earth"] h2,
+.panel[data-planet="earth"] h3,
+.panel[data-planet="earth"] h4,
+.panel[data-planet="earth"] p,
+.panel[data-planet="earth"] ol,
+.panel[data-planet="earth"] ul,
+.panel[data-planet="earth"] figure {
+  margin: 0;
+  padding: 0;
+}
+.panel[data-planet="earth"] ol,
+.panel[data-planet="earth"] ul {
+  list-style: none;
+}
+/* The small line above each panel's title. */
+.panel[data-planet="earth"] .lb-kicker,
+.panel[data-planet="earth"] .fn-kicker,
+.panel[data-planet="earth"] .pc-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--e-ink-soft);
+}
+/* Small tag rows (topics under a question or a course). */
+.panel[data-planet="earth"] .lb-tags,
+.panel[data-planet="earth"] .fn-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.4rem;
+  margin-top: 0.6rem;
+}
+.panel[data-planet="earth"] .lb-tags li,
+.panel[data-planet="earth"] .fn-tags li {
+  padding: 0.08rem 0.5rem 0.12rem;
+  border: 1px solid var(--e-rule);
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--e-ink-soft);
+}
+/* The fig-leaf ornament (drawn in js/planets/earth.js as LEAF_SVG). */
+.panel[data-planet="earth"] .lb-ornament,
+.panel[data-planet="earth"] .fn-margin-leaf {
+  display: block;
+  width: 1.9rem;
+  color: var(--e-green);
+}
+.panel[data-planet="earth"] .lb-ornament svg,
+.panel[data-planet="earth"] .fn-margin-leaf svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.panel[data-planet="earth"] .leaf-shape {
+  fill: currentColor;
+  fill-opacity: 0.9;
+}
+.panel[data-planet="earth"] .leaf-veins {
+  fill: none;
+  stroke: var(--e-paper);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+/* 5. Philosophy (.leafbook) ---------------------------------------------------
+   Roots above (the questions), leaves below (the books on a cord).         */
+.panel[data-planet="earth"] .lb-head {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.panel[data-planet="earth"] .lb-head .lb-ornament {
+  margin-bottom: 1.1rem;
+  transform: rotate(8deg);
+}
+.panel[data-planet="earth"] .lb-title {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(3.2rem, 5.6vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.panel[data-planet="earth"] .lb-sub {
+  margin-top: 0.9rem;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--e-ink-soft);
+}
+
+/* The verse: ruled off top and bottom like a manuscript's opening line. */
+.panel[data-planet="earth"] .lb-verse {
+  margin: 2.4rem 0 2.2rem;
+  padding: 1.5rem 0.5rem 1.3rem;
+  border-top: 3px double var(--e-rule);
+  border-bottom: 3px double var(--e-rule);
+  text-align: center;
+}
+.panel[data-planet="earth"] .lb-verse-deva {
+  font-family: var(--e-deva);
+  font-size: clamp(1.12rem, 1.75vw, 1.42rem);
+  line-height: 1.75;
+  color: var(--e-red);
+}
+.panel[data-planet="earth"] .lb-verse-english {
+  max-width: 30rem;
+  margin: 0.8rem auto 0;
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.5;
+}
+.panel[data-planet="earth"] .lb-verse figcaption {
+  margin-top: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--e-ink-soft);
+}
+
+/* His paragraph on Hindu philosophy, with an illuminated first letter. */
+.panel[data-planet="earth"] .lb-lede {
+  font-size: 1.16rem;
+  line-height: 1.58;
+}
+.panel[data-planet="earth"] .lb-lede::first-letter {
+  float: left;
+  margin: 0.32rem 0.6rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 4.3rem;
+  line-height: 0.72;
+  color: var(--e-red);
+}
+
+.panel[data-planet="earth"] .lb-section {
+  margin-top: 3.2rem;
+}
+/* Section heading: italic name, small count, and a rule running to the edge. */
+.panel[data-planet="earth"] .lb-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.85rem;
+  letter-spacing: -0.01em;
+}
+.panel[data-planet="earth"] .lb-heading small {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--e-ink-soft);
+}
+.panel[data-planet="earth"] .lb-heading::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--e-rule);
+  transform: translateY(-0.35em);
+}
+
+/* The questions hang off one taproot that runs down the left. */
+.panel[data-planet="earth"] .lb-questions {
+  position: relative;
+  margin-top: 1.5rem;
+  padding-left: 1.9rem;
+}
+.panel[data-planet="earth"] .lb-questions::before {
+  content: "";
+  position: absolute;
+  top: 0.3rem;
+  bottom: 0.6rem;
+  left: 0.3rem;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #6a4934, rgba(106, 73, 52, 0.15));
+}
+.panel[data-planet="earth"] .lb-question {
+  position: relative;
+  padding-bottom: 2.3rem;
+}
+.panel[data-planet="earth"] .lb-question:last-child {
+  padding-bottom: 0.4rem;
+}
+/* The little rootlet that joins each question to the taproot. */
+.panel[data-planet="earth"] .lb-question::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  left: -1.5rem;
+  width: 1.1rem;
+  height: 0.9rem;
+  border-left: 2px solid #6a4934;
+  border-bottom: 2px solid #6a4934;
+  border-radius: 0 0 0 0.9rem;
+  opacity: 0.7;
+}
+.panel[data-planet="earth"] .lb-question-no {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--e-red);
+}
+.panel[data-planet="earth"] .lb-question-text {
+  margin-top: 0.15rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.5rem, 2.35vw, 2.05rem);
+  line-height: 1.17;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+/* His answer, in handwriting, tipped a little like a note in the margin. */
+.panel[data-planet="earth"] .lb-answer {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.7rem;
+  margin-top: 0.75rem;
+  transform: rotate(-1.2deg);
+  transform-origin: left center;
+}
+.panel[data-planet="earth"] .lb-answer-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--e-green);
+}
+.panel[data-planet="earth"] .lb-answer-text {
+  font-family: var(--e-hand);
+  font-weight: 600;
+  font-size: 1.72rem;
+  line-height: 1.1;
+  color: var(--e-green);
+}
+.panel[data-planet="earth"] .lb-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.8rem;
+  margin-top: 0.85rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--e-ink-soft);
+}
+.panel[data-planet="earth"] .lb-source cite {
+  flex-basis: 100%;
+  color: var(--e-ink);
+}
+.panel[data-planet="earth"] .lb-source-meta {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+.panel[data-planet="earth"] .lb-link {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--e-red);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.panel[data-planet="earth"] .lb-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* The books: palm-leaf strips threaded on one cord. */
+.panel[data-planet="earth"] .lb-note {
+  margin-top: 0.7rem;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--e-ink-soft);
+}
+.panel[data-planet="earth"] .lb-cord {
+  position: relative;
+  margin-top: 1.5rem;
+  padding: 0.6rem 0;
+}
+/* The cord itself (it shows in the gaps between leaves). */
+.panel[data-planet="earth"] .lb-cord::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1.32rem;
+  width: 2px;
+  background: repeating-linear-gradient(180deg, var(--e-gold) 0 5px, #b9892f 5px 9px);
+  border-radius: 2px;
+}
+.panel[data-planet="earth"] .lb-leaf {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  padding: 0.95rem 1.15rem 1.05rem 3rem;
+  border: 1px solid rgba(96, 66, 22, 0.38);
+  border-radius: 9px 26px 26px 9px;
+  /* long fibers, like a dried palm leaf */
+  background:
+    repeating-linear-gradient(180deg, rgba(96, 66, 22, 0.055) 0 1px, transparent 1px 6px),
+    linear-gradient(180deg, #efe1bd, #e3d2a6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 7px 14px -9px rgba(60, 40, 10, 0.65);
+  transition:
+    transform 0.5s var(--ease),
+    box-shadow 0.4s ease,
+    border-color 0.4s ease;
+}
+/* Stacked by hand: no two leaves sit quite square. */
+.panel[data-planet="earth"] .lb-leaf:nth-child(odd) {
+  transform: rotate(-0.45deg);
+}
+.panel[data-planet="earth"] .lb-leaf:nth-child(even) {
+  transform: rotate(0.35deg) translateX(0.3rem);
+}
+.panel[data-planet="earth"] .lb-leaf:last-child {
+  margin-bottom: 0;
+}
+/* The hole the cord passes through. */
+.panel[data-planet="earth"] .lb-leaf-hole {
+  position: absolute;
+  top: 50%;
+  left: 0.86rem;
+  width: 0.92rem;
+  height: 0.92rem;
+  margin-top: -0.46rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--e-gold) 0 28%, #3a2c1e 30% 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.panel[data-planet="earth"] .lb-leaf-theme {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--e-green);
+}
+.panel[data-planet="earth"] .lb-leaf-title {
+  margin-top: 0.1rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.38rem;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+}
+.panel[data-planet="earth"] .lb-leaf-by {
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--e-ink-soft);
+}
+.panel[data-planet="earth"] .lb-leaf-idea {
+  margin-top: 0.5rem;
+  font-size: 0.99rem;
+  line-height: 1.5;
+}
+/* Right-hand end of the leaf: its lantern and its number. */
+.panel[data-planet="earth"] .lb-leaf-side {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.45rem;
+  padding-top: 0.15rem;
+}
+.panel[data-planet="earth"] .lb-leaf-main {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.panel[data-planet="earth"] .lb-leaf-fruit {
+  width: 0.95rem;
+  height: 1.2rem;
+  border-radius: 45% 45% 50% 50%;
+  background: radial-gradient(circle at 40% 35%, #fff 0 12%, var(--glow) 55%);
+  box-shadow:
+    0 0 0 1px rgba(96, 66, 22, 0.5),
+    0 0 10px 1px var(--glow);
+  transition: box-shadow 0.4s ease, transform 0.5s var(--ease);
+}
+.panel[data-planet="earth"] .lb-leaf-no {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--e-red);
+}
+/* The book being read (pointer on it, or mid-panel on touch): its lantern flares
+   here and on the tree. */
+.panel[data-planet="earth"] .lb-leaf.is-lit {
+  border-color: rgba(138, 95, 16, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 0 0 1px var(--glow),
+    0 10px 30px -10px var(--glow);
+}
+.panel[data-planet="earth"] .lb-leaf.is-lit .lb-leaf-fruit {
+  transform: scale(1.18);
+  box-shadow:
+    0 0 0 1px rgba(96, 66, 22, 0.5),
+    0 0 18px 6px var(--glow);
+}
+.panel[data-planet="earth"] .lb-foot {
+  display: grid;
+  justify-items: center;
+  margin-top: 3rem;
+}
+.panel[data-planet="earth"] .lb-ornament--small {
+  width: 1.3rem;
+  opacity: 0.7;
+  transform: rotate(-12deg);
+}
+
+/* 6. About me (.fieldnotes) ----------------------------------------------------- */
+.panel[data-planet="earth"] .fn-title {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(3rem, 5vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.panel[data-planet="earth"] .fn-where {
+  margin-top: 1rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 3px double var(--e-rule);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--e-ink-soft);
+}
+/* The paragraphs, with his margin note beside them on wide panels. */
+.panel[data-planet="earth"] .fn-letter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11.5rem;
+  column-gap: 2rem;
+  margin-top: 1.8rem;
+}
+.panel[data-planet="earth"] .fn-para {
+  grid-column: 1;
+  margin-bottom: 1.05rem;
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+.panel[data-planet="earth"] .fn-para--first::first-letter {
+  float: left;
+  margin: 0.3rem 0.55rem 0 0;
+  font-family: var(--font-display);
+  font-size: 4rem;
+  line-height: 0.72;
+  color: var(--e-green);
+}
+.panel[data-planet="earth"] .fn-margin {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: start;
+  margin-top: 2.2rem;
+  transform: rotate(1.6deg);
+}
+.panel[data-planet="earth"] .fn-margin-leaf {
+  width: 1.2rem;
+  margin-bottom: 0.4rem;
+  transform: rotate(-18deg);
+}
+.panel[data-planet="earth"] .fn-margin p {
+  font-family: var(--e-hand);
+  font-weight: 500;
+  font-size: 1.42rem;
+  line-height: 1.22;
+  color: var(--e-green);
+}
+.panel[data-planet="earth"] .fn-section {
+  margin-top: 2.6rem;
+}
+.panel[data-planet="earth"] .fn-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--e-ink-soft);
+}
+.panel[data-planet="earth"] .fn-heading::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--e-rule);
+}
+/* A role: a card pinned to the page. */
+.panel[data-planet="earth"] .fn-role {
+  position: relative;
+  margin-top: 1.1rem;
+  padding: 1.2rem 1.3rem 1.25rem 1.5rem;
+  border: 1px solid rgba(96, 66, 22, 0.3);
+  border-left: 4px solid var(--e-red);
+  border-radius: 2px 8px 8px 2px;
+  background: rgba(255, 252, 240, 0.5);
+  box-shadow: 0 8px 18px -12px rgba(60, 40, 10, 0.6);
+}
+.panel[data-planet="earth"] .fn-role-when {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--e-red);
+}
+.panel[data-planet="earth"] .fn-role-title {
+  margin-top: 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+.panel[data-planet="earth"] .fn-role-title span {
+  display: block;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.12rem;
+}
+.panel[data-planet="earth"] .fn-role-where {
+  margin-top: 0.15rem;
+  font-size: 0.9rem;
+  color: var(--e-ink-soft);
+}
+.panel[data-planet="earth"] .fn-role-notes {
+  margin-top: 0.7rem;
+}
+.panel[data-planet="earth"] .fn-role-notes li {
+  position: relative;
+  padding-left: 1.2rem;
+  margin-top: 0.4rem;
+  font-size: 0.99rem;
+  line-height: 1.5;
+}
+.panel[data-planet="earth"] .fn-role-notes li::before {
+  content: "";
+  position: absolute;
+  top: 0.62em;
+  left: 0.1rem;
+  width: 0.55rem;
+  height: 1.5px;
+  background: var(--e-red);
+}
+/* Activities: rubber stamps. */
+.panel[data-planet="earth"] .fn-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 0.75rem;
+  margin-top: 1.15rem;
+}
+.panel[data-planet="earth"] .fn-stamps li {
+  padding: 0.3rem 0.7rem 0.32rem;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--e-red);
+  opacity: 0.88;
+}
+.panel[data-planet="earth"] .fn-stamps li:nth-child(3n + 1) {
+  transform: rotate(-1.6deg);
+}
+.panel[data-planet="earth"] .fn-stamps li:nth-child(3n + 2) {
+  color: var(--e-green);
+  transform: rotate(1.2deg);
+}
+.panel[data-planet="earth"] .fn-stamps li:nth-child(3n) {
+  color: #3d4a6b;
+  transform: rotate(-0.5deg);
+}
+/* Courses: two columns of short entries. */
+.panel[data-planet="earth"] .fn-courses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.3rem 1.8rem;
+  margin-top: 1.2rem;
+}
+.panel[data-planet="earth"] .fn-course h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.12rem;
+  line-height: 1.2;
+}
+.panel[data-planet="earth"] .fn-course p {
+  margin-top: 0.25rem;
+  font-size: 0.93rem;
+  line-height: 1.45;
+  color: var(--e-ink-soft);
+}
+/* Signposts to the other planets. */
+.panel[data-planet="earth"] .fn-signs {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+}
+.panel[data-planet="earth"] .fn-sign {
+  display: grid;
+  grid-template-columns: 5.4rem 1fr auto;
+  align-items: baseline;
+  gap: 0.8rem;
+  padding: 0.7rem 1.9rem 0.78rem 1.1rem;
+  border: 0;
+  background: #3b2b1e;
+  color: #f3e9d3;
+  text-align: left;
+  cursor: pointer;
+  /* a board with a pointed end */
+  clip-path: polygon(0 0, calc(100% - 1.1rem) 0, 100% 50%, calc(100% - 1.1rem) 100%, 0 100%);
+  transition:
+    transform 0.4s var(--ease),
+    background 0.3s ease;
+}
+.panel[data-planet="earth"] .fn-sign:nth-child(2) {
+  margin-left: 0.7rem;
+}
+.panel[data-planet="earth"] .fn-sign:nth-child(3) {
+  margin-left: 0.25rem;
+}
+.panel[data-planet="earth"] .fn-sign strong {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.22rem;
+}
+.panel[data-planet="earth"] .fn-sign span {
+  font-style: italic;
+  font-size: 0.98rem;
+  color: rgba(243, 233, 211, 0.82);
+}
+.panel[data-planet="earth"] .fn-sign i {
+  font-style: normal;
+  transition: transform 0.4s var(--ease);
+}
+.panel[data-planet="earth"] .fn-sign:hover,
+.panel[data-planet="earth"] .fn-sign:focus-visible {
+  background: #4d3725;
+  transform: translateX(6px);
+}
+.panel[data-planet="earth"] .fn-sign:hover i {
+  transform: translateX(4px);
+}
+/* Each board's name takes its planet's color. */
+.panel[data-planet="earth"] .fn-sign[data-to="mars"] strong {
+  color: #f0936c;
+}
+.panel[data-planet="earth"] .fn-sign[data-to="jupiter"] strong {
+  color: #e6c08e;
+}
+.panel[data-planet="earth"] .fn-sign[data-to="venus"] strong {
+  color: #f0d684;
+}
+
+/* 7. Say hello (.postcard) -------------------------------------------------------- */
+.panel[data-planet="earth"] .pc-title {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(3rem, 5vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.panel[data-planet="earth"] .pc-card {
+  position: relative;
+  margin-top: 2.2rem;
+  padding: 1.7rem 1.7rem 1.4rem;
+  border: 1px solid rgba(96, 66, 22, 0.3);
+  background:
+    linear-gradient(180deg, rgba(255, 253, 244, 0.85), rgba(250, 243, 224, 0.85));
+  box-shadow:
+    0 22px 40px -24px rgba(40, 26, 8, 0.75),
+    0 2px 0 rgba(255, 255, 255, 0.6) inset;
+  transform: rotate(-1.1deg);
+}
+/* The stamp: perforated edge, a lighthouse inside. */
+.panel[data-planet="earth"] .pc-stamp {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.3rem;
+  width: 4.4rem;
+  padding: 0.4rem 0.45rem 0.3rem;
+  background: #f7efd9;
+  border: 2px dotted rgba(42, 33, 24, 0.55);
+  box-shadow: 0 0 0 3px #f7efd9, 0 3px 8px rgba(40, 26, 8, 0.25);
+  transform: rotate(2.5deg);
+}
+.panel[data-planet="earth"] .pc-stamp svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: linear-gradient(180deg, #1c2a4a, #3d4a6b 62%, #c9703f);
+}
+.panel[data-planet="earth"] .stamp-sea {
+  fill: #17325e;
+}
+.panel[data-planet="earth"] .stamp-tower {
+  fill: #f6efe0;
+}
+.panel[data-planet="earth"] .stamp-band,
+.panel[data-planet="earth"] .stamp-roof {
+  fill: #b8372a;
+}
+.panel[data-planet="earth"] .stamp-lamp {
+  fill: #ffd76a;
+}
+.panel[data-planet="earth"] .stamp-beam {
+  fill: #ffe9a8;
+  opacity: 0.55;
+}
+/* The postmark: two rings of red ink struck across the corner of the stamp. */
+.panel[data-planet="earth"] .pc-postmark {
+  position: absolute;
+  top: 2.6rem;
+  right: 4.3rem;
+  width: 5.6rem;
+  height: 5.6rem;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.1rem;
+  border: 1.5px solid var(--e-red);
+  border-radius: 50%;
+  outline: 1px solid var(--e-red);
+  outline-offset: -6px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  color: var(--e-red);
+  opacity: 0.6;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+.panel[data-planet="earth"] .pc-postmark span:first-child {
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+.panel[data-planet="earth"] .pc-postmark span:last-child {
+  max-width: 4rem;
+  font-size: 0.42rem;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-align: center;
+}
+.panel[data-planet="earth"] .pc-to {
+  font-family: var(--e-hand);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--e-ink-soft);
+}
+.panel[data-planet="earth"] .pc-name {
+  margin-top: 0.2rem;
+  padding-right: 9rem;
+  font-family: var(--e-hand);
+  font-weight: 600;
+  font-size: 2.5rem;
+  line-height: 1.05;
+  color: var(--e-ink);
+}
+/* The address lines: each one is a way to reach him. */
+.panel[data-planet="earth"] .pc-lines {
+  margin-top: 2rem;
+}
+.panel[data-planet="earth"] .pc-lines a {
+  display: grid;
+  grid-template-columns: 5.6rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.85rem 0.3rem 0.6rem;
+  border-bottom: 1px solid rgba(42, 33, 24, 0.35);
+  text-decoration: none;
+  transition:
+    padding 0.4s var(--ease),
+    background 0.3s ease;
+}
+.panel[data-planet="earth"] .pc-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--e-ink-soft);
+}
+.panel[data-planet="earth"] .pc-handle {
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.panel[data-planet="earth"] .pc-arrow {
+  color: var(--e-red);
+  transition: transform 0.4s var(--ease);
+}
+.panel[data-planet="earth"] .pc-lines a:hover,
+.panel[data-planet="earth"] .pc-lines a:focus-visible {
+  padding-left: 0.8rem;
+  background: rgba(242, 184, 75, 0.16);
+}
+.panel[data-planet="earth"] .pc-lines a:hover .pc-arrow {
+  transform: translate(3px, -3px);
+}
+.panel[data-planet="earth"] .pc-plain {
+  margin-top: 2.4rem;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--e-ink-soft);
+}
+.panel[data-planet="earth"] .pc-plain a {
+  color: var(--e-red);
+  text-underline-offset: 0.22em;
+}
+
+/* 8. Small screens ---------------------------------------------------------------
+   (same breakpoint as css/space.css: phones, and tablets held upright)      */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  body[data-planet="earth"] {
+    --e-title-top: clamp(3.2rem, 7.5vh, 4.6rem);
+  }
+  body[data-planet="earth"] .title-kicker {
+    max-width: 22rem;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 0.6rem;
+    line-height: 1.7;
+    letter-spacing: 0.2em;
+  }
+  body[data-planet="earth"] .title-name {
+    font-size: min(13.4vw, 11vh);
+  }
+  body[data-planet="earth"] .title-tagline {
+    max-width: 21rem;
+    margin-top: 0.6rem;
+    padding: 0 1rem;
+    font-size: 0.95rem;
+    line-height: 1.36;
+  }
+  /* On phones the hint goes back to the middle, just above the nav. */
+  body[data-planet="earth"] .hint {
+    left: 50%;
+    right: auto;
+    bottom: 5.5rem;
+    transform: translateX(-50%);
+    text-shadow: 0 0 8px #04050a, 0 0 3px #04050a;
+  }
+  /* Tags get smaller, and the lighthouse's tag opens to the left so it stays on screen. */
+  .marker[data-planet="earth"][data-hotspot] .marker-text strong {
+    font-size: 0.88rem;
+  }
+  .marker[data-planet="earth"][data-hotspot="hello"] .marker-text {
+    left: auto;
+    right: 24px;
+    padding: 0.34rem 1.25rem 0.4rem 0.85rem;
+    border-radius: 9px 2px 2px 9px;
+    text-align: right;
+    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, 0 100%);
+  }
+  .marker[data-planet="earth"][data-hotspot="hello"] .marker-text::before {
+    left: auto;
+    right: 0.55rem;
+  }
+
+  /* The sheet rises from the bottom, so the deckled edge moves to the top. */
+  .panel[data-planet="earth"] {
+    border-top: 0;
+    border-radius: 0;
+    clip-path: polygon(
+      0 5px, 5% 1px, 11% 6px, 17% 2px, 24% 5px, 30% 0, 37% 6px, 44% 2px, 50% 5px, 57% 1px, 63% 6px, 70% 2px,
+      76% 5px, 83% 0, 89% 5px, 95% 2px, 100% 6px, 100% 100%, 0 100%
+    );
+  }
+  .panel[data-planet="earth"] .panel-body {
+    padding: 3.3rem 1.2rem 3.2rem;
+  }
+  .panel[data-planet="earth"] .lb-title,
+  .panel[data-planet="earth"] .fn-title,
+  .panel[data-planet="earth"] .pc-title {
+    font-size: 2.9rem;
+  }
+  .panel[data-planet="earth"] .lb-verse {
+    margin: 1.8rem 0 1.7rem;
+  }
+  .panel[data-planet="earth"] .lb-section {
+    margin-top: 2.5rem;
+  }
+  .panel[data-planet="earth"] .lb-heading {
+    font-size: 1.6rem;
+  }
+  .panel[data-planet="earth"] .lb-questions {
+    padding-left: 1.5rem;
+  }
+  .panel[data-planet="earth"] .lb-question::before {
+    left: -1.1rem;
+    width: 0.8rem;
+  }
+  .panel[data-planet="earth"] .lb-leaf {
+    gap: 0.6rem;
+    padding: 0.85rem 0.85rem 0.95rem 2.55rem;
+  }
+  .panel[data-planet="earth"] .lb-cord::before {
+    left: 1.12rem;
+  }
+  .panel[data-planet="earth"] .lb-leaf-hole {
+    left: 0.66rem;
+  }
+  /* The margin note drops in between the paragraphs instead of beside them. */
+  .panel[data-planet="earth"] .fn-letter {
+    display: block;
+  }
+  .panel[data-planet="earth"] .fn-margin {
+    margin: 1.4rem 0 0.4rem;
+    padding: 0.2rem 0 0.2rem 1rem;
+    border-left: 2px solid var(--e-green);
+    transform: rotate(-0.6deg);
+  }
+  .panel[data-planet="earth"] .fn-courses {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+  .panel[data-planet="earth"] .fn-sign {
+    grid-template-columns: 1fr auto;
+    row-gap: 0;
+  }
+  .panel[data-planet="earth"] .fn-sign span {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .panel[data-planet="earth"] .fn-sign i {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .panel[data-planet="earth"] .pc-card {
+    padding: 1.3rem 1.1rem 1.1rem;
+  }
+  .panel[data-planet="earth"] .pc-stamp {
+    top: 0.9rem;
+    right: 0.9rem;
+    width: 3.6rem;
+  }
+  .panel[data-planet="earth"] .pc-postmark {
+    top: 2rem;
+    right: 3.2rem;
+    width: 4.8rem;
+    height: 4.8rem;
+  }
+  .panel[data-planet="earth"] .pc-name {
+    padding-right: 6.5rem;
+    font-size: 2.1rem;
+  }
+  /* Label above, handle below, so the email address fits on one line. */
+  .panel[data-planet="earth"] .pc-lines a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.1rem;
+  }
+  .panel[data-planet="earth"] .pc-handle {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 1.12rem;
+  }
+  .panel[data-planet="earth"] .pc-arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+}
+
+/* 9. Reduced motion ------------------------------------------------------------------
+   (css/space.css already shortens every animation; here we also drop the hover nudges.) */
+@media (prefers-reduced-motion: reduce) {
+  .marker[data-planet="earth"][data-hotspot]:hover .marker-text,
+  .panel[data-planet="earth"] .fn-sign:hover,
+  .panel[data-planet="earth"] .lb-leaf.is-lit .lb-leaf-fruit {
+    transform: none;
+  }
+}

@@ -1,1 +1,1141 @@
-/* Mars — styles for this planet (filled in by its own design). */
+/* ==========================================================================
+   css/planets/mars.css  —  MARS · "mission control"
+   --------------------------------------------------------------------------
+   Everything you see on Mars that isn't 3D: the title, the floating markers,
+   the dusty edge of the screen, and the four consoles (panels) that open when
+   you click a building. The look is a flight computer: amber and rust on
+   near-black, thin rules, labelled fields, a faint scanline.
+
+   The HTML for the consoles is built in js/planets/mars.js (section 7,
+   "PANELS"). Class names there start with "mc-" (mission control).
+
+   Every rule starts with body[data-planet="mars"], .panel[data-planet="mars"]
+   or .marker[data-planet="mars"], so nothing here can leak onto other planets.
+
+   Contents (search for the number to jump):
+     0. Tokens            colors + fonts            <- change the palette here
+     1. Title
+     2. Markers           the floating labels over the base
+     3. Mood layer        dust vignette + corner brackets + readout
+     4. Panel shell       background, grid, scanlines, close button
+     5. Console top       status lights, Mars clock, tabs
+     6. Console type      boot line, title, buttons, section headings
+     7. StudioHone        the system diagram
+     8. Field work        the mission logs
+     9. Stack             the equipment manifest
+    10. Builds            the launch-pad cards
+    11. Footer + reveal   environment readout, the "boot" fade-in
+    12. Small screens
+    13. Reduced motion
+   ========================================================================== */
+
+/* 0. Tokens ----------------------------------------------------------------
+   Defined on both the page and the panel so they work wherever they're used. */
+body[data-planet="mars"],
+.panel[data-planet="mars"],
+.marker[data-planet="mars"] {
+  --m-amber: #ffb35c; /* the main "lit display" color: labels, rules, buttons */
+  --m-amber-soft: #d9a36a; /* quieter amber for secondary labels */
+  --m-rust: #ff8552; /* hot accent, used sparingly */
+  --m-ink: #f6e9da; /* body text */
+  --m-dim: #b8a797; /* secondary text (still readable on the dark panel) */
+  --m-line: rgba(255, 179, 92, 0.2); /* thin rules */
+  --m-line-strong: rgba(255, 179, 92, 0.42);
+  --m-bg: #0d0806; /* the near-black of the consoles */
+  --m-ok: #a4e58f; /* green status light */
+
+  --m-display: "Chakra Petch", "Eurostile", "Bahnschrift", "Segoe UI", system-ui, sans-serif; /* headings + body */
+  --m-mono: "Martian Mono", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; /* labels + data */
+}
+body[data-planet="mars"] {
+  /* Width of the side panel on wide screens. */
+  --panel-w: min(47vw, 43rem);
+}
+
+/* 1. Title ------------------------------------------------------------------ */
+body[data-planet="mars"] .title-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-bottom: 0.8rem;
+  font-family: var(--m-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.34em;
+  color: var(--m-amber);
+}
+/* Short rules either side of the kicker. */
+body[data-planet="mars"] .title-kicker::before,
+body[data-planet="mars"] .title-kicker::after {
+  content: "";
+  width: 2.6rem;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--m-line-strong));
+}
+body[data-planet="mars"] .title-kicker::after {
+  transform: scaleX(-1);
+}
+/* Sits a little higher than on other planets so the rocket has room under it. */
+body[data-planet="mars"] .title {
+  top: clamp(3.6rem, 8.6vh, 6rem);
+}
+body[data-planet="mars"] .title-name {
+  font-family: var(--m-display);
+  font-weight: 700;
+  font-size: clamp(2.7rem, 6.2vw, 5.2rem);
+  line-height: 0.95;
+  letter-spacing: 0.34em;
+  margin-right: -0.34em; /* cancels the gap the letter-spacing adds after the last letter, so it stays centered */
+  text-transform: uppercase;
+  color: #ffeedd;
+  text-shadow:
+    0 0 42px rgba(255, 122, 48, 0.4),
+    0 2px 50px rgba(4, 5, 10, 0.8);
+}
+body[data-planet="mars"] .title-tagline {
+  max-width: 40rem;
+  margin-top: 0.8rem;
+  font-family: var(--m-display);
+  font-style: normal;
+  font-size: 1.04rem;
+  letter-spacing: 0.01em;
+  color: rgba(246, 233, 218, 0.78);
+}
+body[data-planet="mars"] .hint {
+  font-family: var(--m-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.2em;
+  color: var(--m-amber-soft);
+}
+
+/* 2. Markers ----------------------------------------------------------------
+   Squared-off HUD tags. [data-hotspot] keeps these rules off the "Mars" label
+   you see in the sky from other planets.
+
+   The base is small on screen, so each tag stands OFF from its diamond on a
+   thin elbow-shaped leader line, and the four go to different corners so they
+   never pile up:
+       --dx   how far right of the diamond the tag starts (negative = left)
+       --dy   how far below (negative = above)
+   Change the four pairs at the end of this section to rearrange them.      */
+.marker[data-planet="mars"][data-hotspot] {
+  --dx: 44px;
+  --dy: 0px;
+}
+.marker[data-planet="mars"][data-hotspot] .marker-dot {
+  top: -4.5px;
+  left: -4.5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 0;
+  transform: rotate(45deg); /* a diamond */
+  background: var(--m-amber);
+  box-shadow:
+    0 0 0 2px rgba(13, 8, 6, 0.65),
+    0 0 14px rgba(255, 150, 60, 0.9);
+}
+.marker[data-planet="mars"][data-hotspot] .marker-dot::after {
+  inset: -6px;
+  border-radius: 0;
+  border-color: var(--m-amber);
+}
+.marker[data-planet="mars"][data-hotspot] .marker-text {
+  left: var(--dx);
+  top: calc(var(--dy) - 1.02rem);
+  gap: 0.1rem;
+  padding: 0.34rem 0.62rem 0.38rem;
+  border: 1px solid var(--m-line-strong);
+  border-left: 2px solid var(--m-amber);
+  border-radius: 0;
+  background: rgba(13, 8, 6, 0.82);
+}
+/* The leader: a box stretched between the diamond and the tag, with only two
+   of its edges drawn (one upright from the diamond, one across to the tag). */
+.marker[data-planet="mars"][data-hotspot]::before {
+  content: "";
+  position: absolute;
+  left: min(0px, var(--dx));
+  top: min(0px, var(--dy));
+  width: max(var(--dx), calc(var(--dx) * -1));
+  height: max(var(--dy), calc(var(--dy) * -1), 1px);
+  border: 0 solid var(--m-amber);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.marker[data-planet="mars"][data-hotspot] .marker-text strong {
+  font-family: var(--m-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: #ffe9d2;
+}
+.marker[data-planet="mars"][data-hotspot] .marker-text small {
+  font-family: var(--m-display);
+  font-style: normal;
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  color: var(--m-dim);
+}
+.marker[data-planet="mars"][data-hotspot]:hover .marker-text,
+.marker[data-planet="mars"][data-hotspot]:focus-visible .marker-text,
+.marker[data-planet="mars"][data-hotspot].is-hover .marker-text {
+  border-color: var(--m-amber);
+  background: rgba(40, 20, 9, 0.96);
+  transform: none;
+}
+.marker[data-planet="mars"][data-hotspot]:hover .marker-text strong,
+.marker[data-planet="mars"][data-hotspot].is-hover .marker-text strong {
+  color: var(--m-amber);
+}
+.marker[data-planet="mars"][data-hotspot].is-open::before {
+  opacity: 0;
+}
+
+/* Tags that hang to the LEFT of their diamond are right-aligned. */
+.marker[data-planet="mars"][data-hotspot="stack"] .marker-text,
+.marker[data-planet="mars"][data-hotspot="fieldwork"] .marker-text {
+  left: auto;
+  right: calc(var(--dx) * -1);
+  align-items: flex-end;
+  text-align: right;
+  border-left: 1px solid var(--m-line-strong);
+  border-right: 2px solid var(--m-amber);
+}
+
+/* Where each tag goes, and which two edges of the leader box are drawn. */
+.marker[data-planet="mars"][data-hotspot="builds"] {
+  --dx: 40px; /* up and to the right */
+  --dy: -30px;
+}
+.marker[data-planet="mars"][data-hotspot="builds"]::before {
+  border-left-width: 1px;
+  border-top-width: 1px;
+}
+.marker[data-planet="mars"][data-hotspot="studiohone"] {
+  --dx: 92px; /* straight out to the right, past the lab module */
+  --dy: 0px;
+}
+.marker[data-planet="mars"][data-hotspot="studiohone"]::before {
+  border-top-width: 1px;
+}
+.marker[data-planet="mars"][data-hotspot="stack"] {
+  --dx: -46px; /* up and to the left */
+  --dy: -26px;
+}
+.marker[data-planet="mars"][data-hotspot="stack"]::before {
+  border-right-width: 1px;
+  border-top-width: 1px;
+}
+.marker[data-planet="mars"][data-hotspot="fieldwork"] {
+  --dx: -64px; /* down and to the left */
+  --dy: 40px;
+}
+.marker[data-planet="mars"][data-hotspot="fieldwork"]::before {
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+/* 3. Mood layer ---------------------------------------------------------------
+   A dust-colored vignette, HUD corner brackets, and a one-line readout of true
+   facts about Mars in the bottom-left corner.                                 */
+body[data-planet="mars"] .ambient {
+  background:
+    radial-gradient(ellipse at 50% 56%, transparent 44%, rgba(58, 20, 7, 0.3) 78%, rgba(12, 5, 2, 0.74) 100%),
+    linear-gradient(to top, rgba(132, 50, 16, 0.18), transparent 32%);
+}
+/* Corner brackets: eight tiny gradients, two per corner. */
+body[data-planet="mars"] .ambient::before {
+  content: "";
+  position: absolute;
+  inset: 4.3rem 1.7rem 6.2rem;
+  --b: linear-gradient(var(--m-amber), var(--m-amber));
+  background:
+    var(--b) top left / 20px 1px,
+    var(--b) top left / 1px 20px,
+    var(--b) top right / 20px 1px,
+    var(--b) top right / 1px 20px,
+    var(--b) bottom left / 20px 1px,
+    var(--b) bottom left / 1px 20px,
+    var(--b) bottom right / 20px 1px,
+    var(--b) bottom right / 1px 20px;
+  background-repeat: no-repeat;
+  opacity: 0.4;
+  transition: opacity 0.6s ease;
+}
+body[data-planet="mars"] .ambient::after {
+  /* \A is a line break. */
+  content: "MARS  ·  1.52 AU FROM THE SUN\A GRAVITY 0.38 G  ·  ONE SOL = 24 H 39 M";
+  position: absolute;
+  left: 2.5rem;
+  bottom: 6.9rem;
+  font-family: var(--m-mono);
+  font-size: 0.52rem;
+  line-height: 2;
+  letter-spacing: 0.2em;
+  white-space: pre;
+  color: var(--m-amber-soft);
+  opacity: 0.75;
+  transition: opacity 0.6s ease;
+}
+body[data-planet="mars"].has-panel .ambient::before,
+body[data-planet="mars"].has-panel .ambient::after,
+body[data-planet="mars"].is-loading .ambient::after {
+  opacity: 0;
+}
+
+/* 4. Panel shell --------------------------------------------------------------- */
+.panel[data-planet="mars"] {
+  background: linear-gradient(180deg, rgba(19, 11, 7, 0.95), rgba(10, 6, 4, 0.97));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-left: 1px solid var(--m-line-strong);
+  box-shadow: -30px 0 90px rgba(0, 0, 0, 0.5);
+  color: var(--m-ink);
+  font-family: var(--m-display);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+/* A faint engineering grid behind everything ... */
+.panel[data-planet="mars"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 179, 92, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 179, 92, 0.04) 1px, transparent 1px);
+  background-size: 30px 30px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000, transparent 85%);
+}
+/* ... and scanlines over everything. Lower the 0.13 to make them fainter. */
+.panel[data-planet="mars"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 3px);
+}
+.panel[data-planet="mars"] .panel-body {
+  position: relative;
+  padding: 0;
+  scrollbar-color: var(--m-line-strong) transparent;
+}
+.panel[data-planet="mars"] .panel-close {
+  top: 0.52rem;
+  right: 0.7rem;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0;
+  border-color: var(--m-line-strong);
+  background: rgba(13, 8, 6, 0.9);
+  color: var(--m-amber);
+  font-family: var(--m-mono);
+  font-size: 1.05rem;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+.panel[data-planet="mars"] .panel-close:hover {
+  transform: none;
+  border-color: var(--m-amber);
+  background: var(--m-amber);
+  color: #1b0d05;
+}
+.panel[data-planet="mars"] ::selection {
+  background: var(--m-amber);
+  color: #1b0d05;
+}
+.panel[data-planet="mars"] a {
+  color: var(--m-amber);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.panel[data-planet="mars"] :focus-visible {
+  outline: 2px solid var(--m-amber);
+  outline-offset: 2px;
+}
+
+/* 5. Console top ----------------------------------------------------------------
+   Stays stuck to the top of the panel while the content scrolls under it.      */
+.panel[data-planet="mars"] .mc-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #110a07; /* solid, so text scrolling underneath doesn't show through */
+  border-bottom: 1px solid var(--m-line-strong);
+}
+.panel[data-planet="mars"] .mc-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3.1rem;
+  padding: 0 3.5rem 0 clamp(1.2rem, 3vw, 2.3rem); /* right padding leaves room for the close button */
+  font-family: var(--m-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+/* Three status lights; the last one blinks green. Decoration only. */
+.panel[data-planet="mars"] .mc-lights {
+  display: inline-flex;
+  gap: 4px;
+}
+.panel[data-planet="mars"] .mc-lights i {
+  width: 6px;
+  height: 6px;
+  background: var(--m-amber);
+}
+.panel[data-planet="mars"] .mc-lights i:nth-child(2) {
+  opacity: 0.4;
+}
+.panel[data-planet="mars"] .mc-lights i:nth-child(3) {
+  background: var(--m-ok);
+  box-shadow: 0 0 8px var(--m-ok);
+  animation: mc-blink 2.4s steps(1) infinite;
+}
+.panel[data-planet="mars"] .mc-unit {
+  flex: 1;
+  color: var(--m-amber);
+  white-space: nowrap;
+}
+.panel[data-planet="mars"] .mc-clock {
+  color: var(--m-dim);
+  white-space: nowrap;
+  cursor: help;
+}
+.panel[data-planet="mars"] .mc-clock-value {
+  color: var(--m-ink);
+  font-variant-numeric: tabular-nums;
+}
+/* Tabs: jump straight from one console to another. */
+.panel[data-planet="mars"] .mc-tabs {
+  display: flex;
+  border-top: 1px solid var(--m-line);
+}
+.panel[data-planet="mars"] .mc-tab {
+  flex: 1 1 auto; /* tabs share the row, wider words get more room */
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.6rem 0.5rem 0.62rem clamp(0.6rem, 1.4vw, 0.9rem);
+  border: 0;
+  border-right: 1px solid var(--m-line);
+  background: none;
+  font-family: var(--m-display);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--m-dim);
+  cursor: pointer;
+  transition:
+    color 0.25s ease,
+    background 0.25s ease;
+}
+.panel[data-planet="mars"] .mc-tab:first-child {
+  padding-left: clamp(1.2rem, 3vw, 2.3rem);
+}
+.panel[data-planet="mars"] .mc-tab:last-child {
+  border-right: 0;
+}
+.panel[data-planet="mars"] .mc-tab-n {
+  font-family: var(--m-mono);
+  font-weight: 400;
+  font-size: 0.52rem;
+  letter-spacing: 0.1em;
+  color: var(--m-amber-soft);
+}
+.panel[data-planet="mars"] .mc-tab:hover {
+  color: var(--m-ink);
+  background: rgba(255, 179, 92, 0.07);
+}
+.panel[data-planet="mars"] .mc-tab[aria-current] {
+  color: #fff3e4;
+  background: linear-gradient(to top, rgba(255, 150, 60, 0.2), transparent);
+  box-shadow: inset 0 -2px 0 var(--m-amber);
+}
+.panel[data-planet="mars"] .mc-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+/* 6. Console type ---------------------------------------------------------------- */
+.panel[data-planet="mars"] .mc-main {
+  position: relative;
+  padding: 1.5rem clamp(1.2rem, 3vw, 2.3rem) 2.6rem;
+  /* Lets the diagram and manifest react to the PANEL's width, not the screen's. */
+  container: mc / inline-size;
+}
+/* The typed line. */
+.panel[data-planet="mars"] .mc-boot {
+  min-height: 1.4em;
+  margin: 0 0 1.5rem;
+  font-family: var(--m-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--m-ok);
+  opacity: 0.85;
+}
+.panel[data-planet="mars"] .mc-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 0.2em;
+  vertical-align: -0.18em;
+  background: currentColor;
+  animation: mc-blink 1s steps(1) infinite;
+}
+@keyframes mc-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.panel[data-planet="mars"] .mc-eyebrow {
+  margin: 0 0 0.55rem;
+  font-family: var(--m-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--m-rust);
+}
+.panel[data-planet="mars"] .mc-title {
+  margin: 0;
+  font-family: var(--m-display);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 4.4vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: 0.005em;
+  color: #fff3e4;
+  text-shadow: 0 0 34px rgba(255, 130, 50, 0.35);
+}
+.panel[data-planet="mars"] .mc-lede {
+  max-width: 34rem;
+  margin: 0.75rem 0 0;
+  font-size: 1.14rem;
+  line-height: 1.45;
+  color: var(--m-ink);
+}
+.panel[data-planet="mars"] .mc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.2rem 0 0;
+}
+/* Buttons. --main is the filled one. */
+.panel[data-planet="mars"] .mc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--m-line-strong);
+  background: rgba(255, 179, 92, 0.05);
+  font-family: var(--m-mono);
+  font-weight: 500;
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--m-amber);
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+.panel[data-planet="mars"] .mc-btn:hover {
+  border-color: var(--m-amber);
+  background: rgba(255, 179, 92, 0.16);
+}
+.panel[data-planet="mars"] .mc-btn--main {
+  border-color: var(--m-amber);
+  background: var(--m-amber);
+  color: #1b0d05;
+}
+.panel[data-planet="mars"] .mc-btn--main:hover {
+  background: #ffc98a;
+}
+/* Small in-page jumps ("open its console", cross-references). */
+.panel[data-planet="mars"] .mc-jump {
+  padding: 0.26rem 0.5rem;
+  border: 1px dashed var(--m-line-strong);
+  background: none;
+  font-family: var(--m-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--m-amber);
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+.panel[data-planet="mars"] .mc-jump:hover {
+  border-style: solid;
+  border-color: var(--m-amber);
+  background: rgba(255, 179, 92, 0.14);
+}
+/* Sections and their headings:  [01] SIGNAL PATH ─────────── 03 entries */
+.panel[data-planet="mars"] .mc-sec {
+  margin-top: 2.3rem;
+}
+.panel[data-planet="mars"] .mc-h {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 1rem;
+  font-family: var(--m-mono);
+  font-weight: 500;
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--m-amber);
+}
+.panel[data-planet="mars"] .mc-h::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  height: 1px;
+  background: var(--m-line-strong);
+}
+.panel[data-planet="mars"] .mc-h-code {
+  padding: 0.12rem 0.4rem;
+  background: var(--m-amber);
+  letter-spacing: 0.06em;
+  color: #1b0d05;
+}
+.panel[data-planet="mars"] .mc-h-extra {
+  order: 2;
+  letter-spacing: 0.14em;
+  color: var(--m-dim);
+}
+/* Numbers inside sentences are lit up like readouts (see readout() in mars.js). */
+.panel[data-planet="mars"] .mc-num {
+  font-family: var(--m-mono);
+  font-weight: 500;
+  font-size: 0.84em;
+  color: var(--m-amber);
+}
+/* The "Paper · title · where it was written" line under the diagram. */
+.panel[data-planet="mars"] .mc-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.8rem;
+  margin: 1.1rem 0 0;
+  font-size: 0.96rem;
+}
+.panel[data-planet="mars"] .mc-note-k,
+.panel[data-planet="mars"] .mc-note-meta {
+  font-family: var(--m-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--m-dim);
+}
+.panel[data-planet="mars"] .mc-note-k {
+  color: var(--m-amber);
+}
+
+/* 7. StudioHone: the system diagram -----------------------------------------------
+   Three boxes in a row (input -> model -> output) joined by lines of moving dashes. */
+.panel[data-planet="mars"] .mc-flow {
+  --gap: 2.1rem; /* space between boxes = length of the arrows */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panel[data-planet="mars"] .mc-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 6.6rem;
+  padding: 0.8rem 0.85rem 0.9rem;
+  border: 1px solid var(--m-line-strong);
+  background: rgba(255, 179, 92, 0.04);
+}
+.panel[data-planet="mars"] .mc-node-k {
+  font-family: var(--m-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--m-amber);
+}
+.panel[data-planet="mars"] .mc-node-v {
+  font-weight: 600;
+  font-size: 1.02rem;
+  line-height: 1.25;
+  color: #fff3e4;
+}
+/* The middle box (the model) is the hot core. */
+.panel[data-planet="mars"] .mc-node--model {
+  border-color: var(--m-amber);
+  background: radial-gradient(circle at 50% 130%, rgba(255, 130, 50, 0.4), rgba(255, 179, 92, 0.07) 72%);
+  box-shadow: inset 0 0 26px rgba(255, 130, 50, 0.16);
+  animation: mc-core 3.2s ease-in-out infinite;
+}
+@keyframes mc-core {
+  50% {
+    box-shadow:
+      inset 0 0 34px rgba(255, 130, 50, 0.32),
+      0 0 22px rgba(255, 130, 50, 0.16);
+  }
+}
+/* Arrows: a dashed line that flows toward the next box, with an arrowhead. */
+.panel[data-planet="mars"] .mc-node:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--gap);
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--m-amber) 0 5px, transparent 5px 9px);
+  animation: mc-flow-x 0.7s linear infinite;
+}
+.panel[data-planet="mars"] .mc-node:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--gap) - 7px);
+  border: 4px solid transparent;
+  border-left: 7px solid var(--m-amber);
+  transform: translateY(-50%);
+}
+@keyframes mc-flow-x {
+  to {
+    background-position-x: 9px;
+  }
+}
+@keyframes mc-flow-y {
+  to {
+    background-position-y: 9px;
+  }
+}
+/* Flags under the diagram ("money | paper only"): green, like a safety interlock. */
+.panel[data-planet="mars"] .mc-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.1rem 0 0;
+}
+.panel[data-planet="mars"] .mc-flag {
+  display: inline-flex;
+  border: 1px solid rgba(164, 229, 143, 0.45);
+  font-family: var(--m-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.panel[data-planet="mars"] .mc-flag dt {
+  padding: 0.32rem 0.55rem;
+  background: rgba(164, 229, 143, 0.16);
+  color: var(--m-ok);
+}
+.panel[data-planet="mars"] .mc-flag dd {
+  margin: 0;
+  padding: 0.32rem 0.65rem;
+  color: var(--m-ink);
+}
+/* The numbered notes. */
+.panel[data-planet="mars"] .mc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panel[data-planet="mars"] .mc-list li {
+  display: grid;
+  grid-template-columns: 2.3rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--m-line);
+}
+.panel[data-planet="mars"] .mc-list li:first-child {
+  border-top: 0;
+  padding-top: 0.2rem;
+}
+.panel[data-planet="mars"] .mc-list-n {
+  padding-top: 0.32rem;
+  font-family: var(--m-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--m-amber-soft);
+}
+.panel[data-planet="mars"] .mc-list p {
+  margin: 0;
+}
+
+/* 8. Field work: mission logs -----------------------------------------------------
+   The dashed line down the left is the rover's traverse; each diamond is a stop.   */
+.panel[data-planet="mars"] .mc-logs {
+  margin: 2rem 0 0 0.3rem;
+  padding: 0 0 0 1.5rem;
+  border-left: 1px dashed var(--m-line-strong);
+  list-style: none;
+}
+.panel[data-planet="mars"] .mc-log {
+  position: relative;
+  padding-bottom: 2.1rem;
+}
+.panel[data-planet="mars"] .mc-log:last-child {
+  padding-bottom: 0.2rem;
+}
+.panel[data-planet="mars"] .mc-log::before {
+  content: "";
+  position: absolute;
+  top: 0.12rem;
+  left: calc(-1.5rem - 5px);
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--m-amber);
+  background: var(--m-bg);
+  transform: rotate(45deg);
+}
+.panel[data-planet="mars"] .mc-log:first-child::before {
+  background: var(--m-amber);
+  box-shadow: 0 0 12px rgba(255, 150, 60, 0.9);
+}
+.panel[data-planet="mars"] .mc-log-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+  margin: 0;
+  font-family: var(--m-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.panel[data-planet="mars"] .mc-log-id {
+  color: var(--m-amber);
+}
+.panel[data-planet="mars"] .mc-log-when {
+  color: var(--m-dim);
+}
+.panel[data-planet="mars"] .mc-log-flag {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid rgba(164, 229, 143, 0.45);
+  color: var(--m-ok);
+}
+.panel[data-planet="mars"] .mc-log-org {
+  margin: 0.45rem 0 0;
+  font-weight: 700;
+  font-size: 1.55rem;
+  line-height: 1.15;
+  color: #fff3e4;
+}
+.panel[data-planet="mars"] .mc-log-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+  margin: 0.2rem 0 0;
+  font-weight: 500;
+  color: var(--m-amber);
+}
+.panel[data-planet="mars"] .mc-log-where {
+  font-family: var(--m-mono);
+  font-weight: 400;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--m-dim);
+}
+/* Each note is a log line with a ">" prompt. */
+.panel[data-planet="mars"] .mc-lines {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.panel[data-planet="mars"] .mc-lines li {
+  position: relative;
+  margin-top: 0.55rem;
+  padding-left: 1.2rem;
+  line-height: 1.5;
+}
+.panel[data-planet="mars"] .mc-lines li::before {
+  content: ">";
+  position: absolute;
+  left: 0;
+  top: 0.22em;
+  font-family: var(--m-mono);
+  font-size: 0.7em;
+  color: var(--m-amber-soft);
+}
+.panel[data-planet="mars"] .mc-xref {
+  margin: 0.9rem 0 0;
+}
+
+/* 9. Stack: equipment manifest ------------------------------------------------------
+   One row per item:  L-01  Python ............ [where it's mentioned]              */
+.panel[data-planet="mars"] .mc-manifest {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panel[data-planet="mars"] .mc-item {
+  display: grid;
+  grid-template-columns: 2.9rem auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--m-line);
+}
+.panel[data-planet="mars"] .mc-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.panel[data-planet="mars"] .mc-item-id {
+  font-family: var(--m-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: var(--m-amber-soft);
+}
+.panel[data-planet="mars"] .mc-item-name {
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: #fff3e4;
+}
+.panel[data-planet="mars"] .mc-item-refs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem;
+}
+/* The dotted leader between the name and its references. */
+.panel[data-planet="mars"] .mc-item-refs::before {
+  content: "";
+  flex: 1;
+  min-width: 1rem;
+  margin-right: 0.3rem;
+  border-bottom: 1px dotted var(--m-line-strong);
+}
+
+/* 10. Builds: launch-pad cards ------------------------------------------------------- */
+.panel[data-planet="mars"] .mc-builds {
+  display: grid;
+  gap: 1rem;
+  margin: 1.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.panel[data-planet="mars"] .mc-build {
+  position: relative;
+  padding: 1.1rem 1.2rem 1.25rem;
+  border: 1px solid var(--m-line-strong);
+  background: linear-gradient(135deg, rgba(255, 179, 92, 0.08), rgba(255, 179, 92, 0.01) 55%);
+}
+/* A bright bracket on the top-left corner of each card. */
+.panel[data-planet="mars"] .mc-build::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 16px;
+  height: 16px;
+  border-top: 2px solid var(--m-amber);
+  border-left: 2px solid var(--m-amber);
+}
+.panel[data-planet="mars"] .mc-build-id {
+  position: absolute;
+  top: 1.05rem;
+  right: 1.1rem;
+  font-family: var(--m-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: var(--m-amber-soft);
+}
+.panel[data-planet="mars"] .mc-build-name {
+  margin: 0 3rem 0 0;
+  font-weight: 700;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  color: #fff3e4;
+}
+.panel[data-planet="mars"] .mc-build-text {
+  margin: 0.45rem 0 0;
+}
+.panel[data-planet="mars"] .mc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.panel[data-planet="mars"] .mc-tags li {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--m-line);
+  font-family: var(--m-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--m-dim);
+}
+.panel[data-planet="mars"] .mc-build .mc-actions {
+  margin-top: 1rem;
+}
+
+/* 11. Footer + reveal ------------------------------------------------------------------ */
+.panel[data-planet="mars"] .mc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin-top: 2.6rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--m-line-strong);
+  font-family: var(--m-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--m-dim);
+}
+.panel[data-planet="mars"] .mc-foot-k {
+  color: var(--m-amber);
+}
+/* The "boot": blocks fade up one after another. --i is set per block in mars.js.
+   80ms = gap between blocks, 420ms = wait for the panel to slide in first. */
+.panel[data-planet="mars"] .mc-reveal {
+  animation: mc-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 80ms + 420ms);
+}
+@keyframes mc-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* When the PANEL is narrow (a phone, or a small laptop window):
+   the diagram stacks top-to-bottom and manifest references drop under the name. */
+@container mc (max-width: 30rem) {
+  .panel[data-planet="mars"] .mc-flow {
+    --gap: 1.5rem;
+    grid-template-columns: 1fr;
+  }
+  .panel[data-planet="mars"] .mc-node {
+    min-height: 0;
+  }
+  .panel[data-planet="mars"] .mc-node:not(:last-child)::after {
+    top: 100%;
+    left: 1.6rem;
+    width: 1px;
+    height: var(--gap);
+    background: repeating-linear-gradient(180deg, var(--m-amber) 0 5px, transparent 5px 9px);
+    animation-name: mc-flow-y;
+  }
+  .panel[data-planet="mars"] .mc-node:not(:last-child)::before {
+    top: calc(100% + var(--gap) - 7px);
+    left: 1.6rem;
+    border: 4px solid transparent;
+    border-top: 7px solid var(--m-amber);
+    transform: translateX(-50%);
+  }
+  .panel[data-planet="mars"] .mc-item {
+    grid-template-columns: 2.7rem minmax(0, 1fr);
+  }
+  .panel[data-planet="mars"] .mc-item-refs {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+  .panel[data-planet="mars"] .mc-item-refs::before {
+    display: none;
+  }
+}
+
+/* 12. Small screens ---------------------------------------------------------------------- */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  body[data-planet="mars"] .title-name {
+    letter-spacing: 0.26em;
+    margin-right: -0.26em;
+  }
+  body[data-planet="mars"] .title-tagline {
+    max-width: 19rem;
+    font-size: 0.96rem;
+  }
+  body[data-planet="mars"] .hint {
+    font-size: 0.5rem;
+    letter-spacing: 0.12em;
+  }
+  /* On a phone the comms array sits near the left edge, so its tag goes up
+     and to the right instead of out to the left (where it would be cut off). */
+  .marker[data-planet="mars"][data-hotspot="stack"] {
+    --dx: 16px;
+    --dy: -56px;
+  }
+  .marker[data-planet="mars"][data-hotspot="stack"] .marker-text {
+    left: var(--dx);
+    right: auto;
+    align-items: flex-start;
+    text-align: left;
+    border-left: 2px solid var(--m-amber);
+    border-right: 1px solid var(--m-line-strong);
+  }
+  .marker[data-planet="mars"][data-hotspot="stack"]::before {
+    border-right-width: 0;
+    border-left-width: 1px;
+  }
+  /* No room for the corner readout or brackets on a phone. */
+  body[data-planet="mars"] .ambient::before,
+  body[data-planet="mars"] .ambient::after {
+    display: none;
+  }
+  /* The bottom sheet: square corners and a lit top edge. */
+  .panel[data-planet="mars"]:not([data-layout="full"]) {
+    border-radius: 0;
+    border-top: 2px solid var(--m-amber);
+  }
+  .panel[data-planet="mars"] .panel-close {
+    top: 0.42rem;
+    right: 0.6rem;
+  }
+  .panel[data-planet="mars"] .mc-bar {
+    min-height: 2.9rem;
+    font-size: 0.54rem;
+    letter-spacing: 0.12em;
+  }
+  .panel[data-planet="mars"] .mc-clock-label {
+    display: none;
+  }
+  .panel[data-planet="mars"] .mc-tab,
+  .panel[data-planet="mars"] .mc-tab:first-child {
+    justify-content: center;
+    padding: 0.62rem 0.2rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+  }
+  .panel[data-planet="mars"] .mc-tab-n {
+    display: none;
+  }
+  .panel[data-planet="mars"] .mc-main {
+    padding-top: 1.2rem;
+  }
+  .panel[data-planet="mars"] .mc-boot {
+    margin-bottom: 1.1rem;
+  }
+  .panel[data-planet="mars"] .mc-lede {
+    font-size: 1.06rem;
+  }
+  .panel[data-planet="mars"] .mc-log-org {
+    font-size: 1.4rem;
+  }
+}
+
+/* 13. Reduced motion ------------------------------------------------------------------------
+   No boot fade, no blinking, no flowing dashes. Everything is simply there.               */
+@media (prefers-reduced-motion: reduce) {
+  .panel[data-planet="mars"] .mc-reveal,
+  .panel[data-planet="mars"] .mc-caret,
+  .panel[data-planet="mars"] .mc-lights i,
+  .panel[data-planet="mars"] .mc-node--model,
+  .panel[data-planet="mars"] .mc-node::after {
+    animation: none !important;
+  }
+}

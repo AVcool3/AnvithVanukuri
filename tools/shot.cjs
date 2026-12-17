@@ -7,6 +7,7 @@
  *   --planet <id>     planet to start at (default earth)
  *   --open <id>       hotspot to open
  *   --size WxH        viewport (default 1280x800)
+ *   --dpr N           pixel density (default 1; use 2 for a sharp shot meant for people)
  *   --wait <ms>       extra time before the shot (default 2500)
  *   --travel <id>     after loading, fly to this planet, then shoot
  *   --mid <0..1>      with --travel: shoot partway through the flight instead
@@ -41,7 +42,7 @@ const server = http.createServer((req, res) => {
   const port = server.address().port;
   const [w, h] = String(args.size || "1280x800").split("x").map(Number);
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 760, isMobile: w < 760 });
+  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: Number(args.dpr) || 1, hasTouch: w < 760, isMobile: w < 760 });
   const problems = [];
   page.on("pageerror", (e) => problems.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error") problems.push("console: " + m.text()); });
