@@ -29,9 +29,9 @@ All motion respects `prefers-reduced-motion`.
 
 ## Editing content
 
-Everything that isn't static copy comes from the `profile` object at the top of
-`script.js`. Each section has a `render*()` function right below it that turns the
-data into DOM — if you've used React, think `profile` = props and each `render*()` =
+Everything that isn't static copy comes from the `profile` object in
+`js/data.js`, which both versions of the site read. In `script.js`, each section
+has a `render*()` function that turns the data into DOM — if you've used React, think `profile` = props and each `render*()` =
 a component.
 
 | Section        | Edit                                      |
@@ -48,3 +48,34 @@ a component.
 
 Colors, fonts, and spacing all live in the `:root` block at the top of `styles.css`.
 The orbit speed is `animation: orbit 48s` in `styles.css` (match the caption in `index.html`).
+
+## The solar-system version (`space.html`)
+
+A second version of the site, in 3D: your name over a blocky Earth, and three more
+planets you can fly to. It reads the same `js/data.js`, so editing content there
+updates both versions.
+
+| Planet  | What lives there                          | Files                                             |
+| ------- | ----------------------------------------- | ------------------------------------------------- |
+| Earth   | philosophy (the tree), about me, contact  | `js/planets/earth.js`, `css/planets/earth.css`     |
+| Mars    | StudioHone, engineering roles, stack, builds | `js/planets/mars.js`, `css/planets/mars.css`    |
+| Jupiter | market thesis + pitches, finance roles on the moons | `js/planets/jupiter.js`, `css/planets/jupiter.css` |
+| Venus   | research papers                           | `js/planets/venus.js`, `css/planets/venus.css`     |
+
+- `js/core.js` is the engine: sky, camera, flights between planets, markers, panels,
+  the bottom nav and the URL (`#/mars/stack`). Its `SETTINGS` block at the top holds
+  the numbers worth tuning (flight time, zoom, which planet is home).
+- `js/kit.js` is the shared toolkit for building blocky things.
+- `css/space.css` styles the shared chrome; each planet's CSS is scoped to
+  `body[data-planet="…"]` so one planet's look can't leak into another.
+- `docs/PLANET_GUIDE.md` explains how a planet is put together, and how to add one.
+- Which role shows on which planet is the `planets: [...]` list on each entry of
+  `profile.experiences`.
+- Three.js is vendored in `vendor/three/`, so there is still no build step.
+
+Handy URL switches: `?planet=mars`, `?open=stack`, `?fx=0` (no glow, faster),
+`?still=1` (no motion). To take a screenshot from the command line:
+
+```
+NODE_PATH=$(npm root -g) node tools/shot.cjs --planet jupiter --open thesis --out shot.png
+```

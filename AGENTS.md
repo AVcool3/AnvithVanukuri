@@ -21,4 +21,12 @@ Then visit `http://localhost:8000/index.html`.
 ### Lint / test / build
 
 There are none. There is nothing to install, build, or test. Editing content is done
-directly in the `profile` object near the top of `script.js` (see `README.md`).
+directly in the `profile` object in `js/data.js` (see `README.md`).
+
+### The 3D version
+
+`space.html` is a second, Three.js version of the site that reads the same
+`js/data.js`. Its engine is `js/core.js`; each planet is one file in `js/planets/`
+plus one in `css/planets/`. Read `docs/PLANET_GUIDE.md` before changing a planet.
+`tools/shot.cjs` takes screenshots of it and reports console errors (it needs
+Playwright; see the README).
