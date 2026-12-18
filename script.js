@@ -153,9 +153,8 @@ function renderQuestions() {
   });
 }
 
-/** 04 · Markets: thesis line + pitch rows, in the Builds list's style. */
+/** 04 · Markets: pitch rows, in the Builds list's style. */
 function renderMarkets() {
-  byId("market-thesis").textContent = profile.markets.thesis;
   byId("market-disclaimer").textContent = profile.markets.disclaimer || "";
   const list = byId("pitch-list");
 

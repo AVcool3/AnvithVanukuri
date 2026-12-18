@@ -6,7 +6,7 @@
    moons held in orbit.
 
    What lives where:
-     The Great Red Spot  -> the market thesis + the six pitches   (#/jupiter/thesis)
+     The Great Red Spot  -> the six pitches and write-ups        (#/jupiter/thesis)
      Io                  -> Equi (upcoming)                       (#/jupiter/io)
      Europa              -> InPlay Global                         (#/jupiter/europa)
      Ganymede            -> Balyasny Asset Management             (#/jupiter/ganymede)
@@ -1207,34 +1207,10 @@ function renderContact(body, ctx) {
   return null;
 }
 
-/** Wrap the first occurrence of each phrase in a <span class="..."> (for typographic emphasis only). */
-function emphasize(text, phrases) {
-  let parts = [text];
-  phrases.forEach(([phrase, className]) => {
-    parts = parts.flatMap((part) => {
-      if (typeof part !== "string") return [part];
-      const i = part.indexOf(phrase);
-      if (i < 0) return [part];
-      return [part.slice(0, i), el("span", { className }, phrase), part.slice(i + phrase.length)];
-    });
-  });
-  return parts;
-}
-
-/* ---- The Great Red Spot: thesis + the six pitches ------------------------- */
+/* ---- The Great Red Spot: the pitches and write-ups -------------------------- */
 function renderThesis(body, ctx) {
   const { profile } = ctx;
-  const { thesis, pitches } = profile.markets;
-
-  // The thesis is one string in the data. Split it into sentences so the first
-  // can be set large and the "Shorts:" / "Longs:" lines can sit side by side.
-  const sentences = thesis.split(/(?<=\.)\s+/).filter(Boolean);
-  const lead = sentences.find((s) => !/^(shorts|longs)\s*:/i.test(s)) || thesis;
-  const sides = sentences
-    .map((s) => s.match(/^(shorts|longs)\s*:\s*(.+)$/i))
-    .filter(Boolean)
-    .map(([, name, text]) => ({ key: name.toLowerCase().startsWith("short") ? "short" : "long", name, text }));
-  const rest = sentences.filter((s) => s !== lead && !/^(shorts|longs)\s*:/i.test(s));
+  const { pitches } = profile.markets;
 
   const sideOf = (pitch) => (SIDES[pitch.tags?.[0]] ? pitch.tags[0] : "writeup");
   const counts = pitches.reduce((sum, p) => ((sum[sideOf(p)] = (sum[sideOf(p)] || 0) + 1), sum), {});
@@ -1253,17 +1229,6 @@ function renderThesis(body, ctx) {
       return el("span", { className: "jv-tape-item", dataset: { side: sideOf(p) } }, el("i", {}, side.glyph), ticker || name, ticker ? el("em", {}, name) : null);
     });
   const tape = el("div", { className: "jv-tape", attrs: { "aria-hidden": "true" } }, el("div", { className: "jv-tape-run" }, tapeItems(), tapeItems()));
-
-  // The thesis drawn as two bars: what the headline says, and the part that is locked in.
-  // It is a picture of the idea, not of any figures (no numbers on purpose).
-  const gap = el(
-    "div",
-    { className: "jv-gap", attrs: { "aria-hidden": "true" } },
-    el("span", { className: "jv-gap-name" }, "the headline"),
-    el("span", { className: "jv-gap-bar jv-gap-bar--headline" }),
-    el("span", { className: "jv-gap-name" }, "locked in"),
-    el("span", { className: "jv-gap-bar jv-gap-bar--firm" }, el("span", { className: "jv-gap-fill" }), el("span", { className: "jv-gap-void" }, el("i", {}, "the gap"))),
-  );
 
   const rows = pitches.map((pitch, i) => {
     const key = sideOf(pitch);
@@ -1311,24 +1276,6 @@ function renderThesis(body, ctx) {
       { className: "jv jv-thesis" },
       masthead("Jupiter", "Markets", "Pitches + write-ups"),
       tape,
-      el("p", { className: "jv-label" }, "A recurring theme"),
-      el("p", { className: "jv-lead" }, emphasize(lead, [["the headline", "jv-mark-headline"], ["what's actually locked in", "jv-mark-firm"]])),
-      gap,
-      sides.length
-        ? el(
-            "dl",
-            { className: "jv-sides" },
-            sides.map((side) =>
-              el(
-                "div",
-                { className: "jv-side", dataset: { side: side.key } },
-                el("dt", {}, el("span", { className: "jv-glyph", attrs: { "aria-hidden": "true" } }, SIDES[side.key].glyph), side.name),
-                el("dd", {}, side.text[0].toUpperCase() + side.text.slice(1)),
-              ),
-            ),
-          )
-        : null,
-      rest.map((s) => el("p", { className: "jv-text" }, s)),
       el(
         "section",
         { className: "jv-blotter", attrs: { "aria-label": "Pitches and write-ups" } },

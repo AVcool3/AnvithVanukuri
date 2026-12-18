@@ -78,11 +78,10 @@ export const profile = {
   ],
 
   // "Markets". Summarized from github.com/AVcool3/Writeups-Pitches.
-  // `thesis` is the line at the top. `disclaimer` is the small print underneath.
+  // `disclaimer` is the small print underneath the list.
   // Each pitch: `tags` = [side, date]. side is "long", "short" or "writeup".
   // `url` "" shows the pitch with no link.
   markets: {
-    thesis: "A theme that recurs in my research: the gap between the headline and what's actually locked in.",
     disclaimer: "Summaries of my own pitches and write-ups. Prices and figures are as of each pitch's date. These are not current recommendations or investment advice.",
     pitches: [
       { title: "Anthropic's IPO isn't the neocloud windfall it looks like", description: "Anthropic's S-1/A names about $206B of compute contracts with GPU clouds, but by my count only about $6B is firm, meaning non-cancelable. I argue the better trade is Anthropic itself rather than the neoclouds.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/writeups/2026-11-27_Anthropic_IPO_Neocloud", tags: ["writeup", "nov 2026"] },
@@ -279,7 +278,7 @@ export const profile = {
     },
     {
       title: "This website",
-      description: "A 3D solar system in the browser, built with Three.js and plain HTML, CSS, and JavaScript, with no build step. Each planet is made of instanced cubes. There is also a classic scroll version.",
+      description: "A 3D solar system in the browser, built with Three.js and plain HTML, CSS, and JavaScript, with no build step. Each planet is made of instanced cubes.",
       repo: "https://github.com/AVcool3/AnvithVanukuri",
       linkLabel: "source",
       tags: ["Three.js", "JavaScript", "CSS"],

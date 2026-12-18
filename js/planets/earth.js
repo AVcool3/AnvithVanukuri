@@ -1521,8 +1521,6 @@ function aboutPanel(body, ctx) {
 /* ---- Contact: a postcard (opened by the rocket) ----------------------------------- */
 function helloPanel(body, ctx) {
   const p = ctx.profile;
-  // The plain version's address comes from the link in the top bar, so there is one place to change it.
-  const plainHref = document.getElementById("plain-link")?.getAttribute("href") || "classic.html";
 
   body.append(
     el("article", { className: "postcard" },
@@ -1546,7 +1544,6 @@ function helloPanel(body, ctx) {
           ),
         ),
       ),
-      el("p", { className: "pc-plain" }, "There is also a ", el("a", { href: plainHref }, "classic version"), " of this site."),
     ),
   );
   return null;

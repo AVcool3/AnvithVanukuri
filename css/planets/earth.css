@@ -1065,16 +1065,6 @@ body[data-planet="earth"] .ambient {
 .panel[data-planet="earth"] .pc-lines a:hover .pc-arrow {
   transform: translate(3px, -3px);
 }
-.panel[data-planet="earth"] .pc-plain {
-  margin-top: 2.4rem;
-  font-style: italic;
-  font-size: 1.05rem;
-  color: var(--e-ink-soft);
-}
-.panel[data-planet="earth"] .pc-plain a {
-  color: var(--e-red);
-  text-underline-offset: 0.22em;
-}
 
 /* 8. Small screens ---------------------------------------------------------------
    (same breakpoint as css/space.css: phones, and tablets held upright)      */

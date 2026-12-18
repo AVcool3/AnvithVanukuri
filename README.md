@@ -47,7 +47,7 @@ a component.
 | 01 About          | `profile.about` (array of paragraphs) |
 | 02 Reading        | `profile.books` (fill in a book's `take` to show your own note) |
 | 03 Philosophy     | `profile.readings` (`question` is the author's, `take` is your view) |
-| 04 Markets        | `profile.markets` (`thesis`, `disclaimer`, `pitches`) |
+| 04 Markets        | `profile.markets` (`pitches`, `disclaimer`) |
 | 05 StudioHone     | copy is in `classic.html` under `<section id="now">` |
 | 06 Experience     | `profile.experiences` (sorted newest → oldest automatically) |
 | 07 Research       | `profile.publications` (sorted newest first; `glyph: "stars"` or `"frontier"`) |
