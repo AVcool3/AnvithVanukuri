@@ -19,7 +19,7 @@ export const profile = {
 
   // The one-sentence statement under the name. Keep it short; it's set large.
   statement:
-    "A student of markets and measurement. I like finding the right number for a thing, then building something simple around it.",
+    "Northwestern student interested in Eastern philosophy, markets, and technology.",
 
   // "01 · Notes". Each string becomes a paragraph.
   about: [
