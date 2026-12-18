@@ -4,8 +4,9 @@
    The first thing a visitor sees: the name over a blocky Earth with one
    enormous tree growing out of India. The tree is an ashvattha (sacred fig):
    its lanterns are the books on the shelf, and clicking it opens Philosophy.
-   A small cabin at the foot of the tree is "About me", and a lighthouse on
-   the far coast of Australia is "Say hello".
+   A small cabin at the foot of the tree is "About me", and the contact rocket
+   (shared with every planet, see js/rocket.js) stands on the far coast of
+   Australia.
 
    This file has two halves:
      the PLANET  (3D: sections 1-9)   and   the PANELS  (HTML: section 10).
@@ -20,14 +21,15 @@
      6. SURFACE         -> land, sea, ice, sea shimmer, city lights
      7. SKY THINGS      -> clouds, moon
      8. THE TREE        -> trunk, limbs, leaves, hanging roots, lanterns, falling leaves
-     9. SMALL PROPS     -> sailing boats, cabin (with smoke), lighthouse (with beam)
-    10. PANELS          -> Philosophy, About me, Say hello
+     9. SMALL PROPS     -> sailing boats, cabin (with smoke)
+    10. PANELS          -> Philosophy, About me, Contact
    ========================================================================== */
 import * as THREE from "three";
 import {
   voxelSphere, voxelModel, voxelMaterial, fillBox, placeOnSurface, latLon,
   atmosphere, glowSprite, makeNoise, mulberry32, el, linkAttrs, SUN_DIR,
 } from "../kit.js";
+import { makeRocket } from "../rocket.js"; // the contact rocket every planet shares
 import { profile } from "../data.js";
 
 /* ==========================================================================
@@ -46,7 +48,7 @@ const LOOK = {
   // Where things stand.
   tree: { lat: 21.5, lon: 78.5 }, // central India
   cabin: { lat: 10.6, lon: 77.4 }, // near the southern tip of India, in front of the tree
-  lighthouse: { lat: -34.3, lon: 115.2 }, // Cape Leeuwin, the south-west corner of Australia
+  rocket: { lat: -34.3, lon: 115.2 }, // the contact rocket: Cape Leeuwin, the south-west corner of Australia
 
   // The tree. `treeCube` is the size of one tree cube in world units (the planet's radius
   // is 10) and `treeScale` stretches the whole shape: 1 = 26 cubes of trunk, 1.14 = 30.
@@ -54,7 +56,7 @@ const LOOK = {
   treeCube: 0.25,
   treeScale: 1.14,
   cabinCube: 0.1,
-  lighthouseCube: 0.105,
+  rocketCube: 0.09, // size of one rocket cube (the rocket is 21 cubes tall)
   fallingLeaves: 64, // how many loose leaves drift down at once
   birds: 6, // white birds circling the crown of the tree
 
@@ -325,14 +327,14 @@ export default {
 
     // --- Surface -----------------------------------------------------------
     const cabinDir = latLon(LOOK.cabin.lat, LOOK.cabin.lon);
-    const lighthouseDir = latLon(LOOK.lighthouse.lat, LOOK.lighthouse.lon);
+    const rocketDir = latLon(LOOK.rocket.lat, LOOK.rocket.lon);
     const surface = buildSurface({
       R, detail, noise, uniforms, treeDir, sunLocal,
       // Ground is kept flat (one cube above the sea) around things that stand on it.
       flatSites: [
         { dir: treeDir, degrees: 6.5 },
         { dir: cabinDir, degrees: 3 },
-        { dir: lighthouseDir, degrees: 2.2, force: true },
+        { dir: rocketDir, degrees: 2.2, force: true },
       ],
     });
     globe.add(surface.mesh, surface.lights);
@@ -351,17 +353,18 @@ export default {
     faceToward(tree.group, towardViewer); // the tree's open side looks at the visitor
     globe.add(tree.group);
 
-    // --- Cabin + lighthouse --------------------------------------------------
+    // --- Cabin + contact rocket ---------------------------------------------
     const cabin = buildCabin(ctx);
     placeOnSurface(cabin.group, cabinDir, groundAt(cabinDir) - LOOK.cabinCube * 0.5);
     faceToward(cabin.group, towardViewer);
     cabin.group.rotateY(-0.45); // a three-quarter view shows the roof and the lit window
     globe.add(cabin.group);
 
-    const lighthouse = buildLighthouse(ctx);
-    placeOnSurface(lighthouse.group, lighthouseDir, groundAt(lighthouseDir) - LOOK.lighthouseCube * 0.5);
-    faceToward(lighthouse.group, towardViewer);
-    globe.add(lighthouse.group);
+    // The contact rocket (js/rocket.js). It stands on its own pad, two cubes thick.
+    const rocket = makeRocket({ cube: LOOK.rocketCube, reducedMotion: ctx.reducedMotion });
+    placeOnSurface(rocket.group, rocketDir, groundAt(rocketDir) + LOOK.rocketCube * 1.5);
+    faceToward(rocket.group, towardViewer); // porthole toward the visitor
+    globe.add(rocket.group);
 
     // --- Boats ---------------------------------------------------------------
     const boats = buildBoats(surface.mesh);
@@ -381,10 +384,6 @@ export default {
     const cabinAnchor = new THREE.Object3D();
     cabinAnchor.position.set(0, cabin.height + 0.25, 0);
     cabin.group.add(cabinAnchor);
-
-    const lighthouseAnchor = new THREE.Object3D();
-    lighthouseAnchor.position.set(0, lighthouse.height + 0.3, 0);
-    lighthouse.group.add(lighthouseAnchor);
 
     const phone = ctx.isMobile;
     const hotspots = [
@@ -410,9 +409,12 @@ export default {
       },
       {
         id: "hello",
-        label: "Say hello",
-        anchor: lighthouseAnchor,
-        object: lighthouse.clickTarget,
+        label: "Contact",
+        anchor: rocket.anchor,
+        object: rocket.hit,
+        // Opening the contact page launches the rocket; closing it lands it again.
+        onOpen: () => rocket.launch(),
+        onClose: () => rocket.land(),
         focusAngle: 52,
         focusHeight: 1.08,
         zoom: phone ? 0.36 : 0.32,
@@ -443,7 +445,7 @@ export default {
 
       tree.update(dt, time, state.hotspot === "philosophy" ? stage.activeBook : -1);
       cabin.update(time);
-      lighthouse.update(time);
+      rocket.update(dt, time);
       boats.update(time);
     }
 
@@ -1182,7 +1184,7 @@ function buildTree({ ctx, uniforms, groundRadius }) {
 }
 
 /* ==========================================================================
-   9. SMALL PROPS  —  cabin and lighthouse
+   9. SMALL PROPS  —  boats and the cabin
    Each is a list of cubes (see fillBox / voxelModel in js/kit.js).
    +Y is up, +Z is the front.
    ========================================================================== */
@@ -1299,91 +1301,6 @@ function buildCabin(ctx) {
   return { group, height: size * 10, clickTarget, update: placeSmoke };
 }
 
-/** A striped lighthouse on a rock, with a lamp and two sweeping beams. */
-function buildLighthouse(ctx) {
-  const size = LOOK.lighthouseCube;
-  const group = new THREE.Group();
-  const cubes = [];
-  const disc = (y, radius, color) => {
-    for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) if (Math.hypot(x, z) <= radius) cubes.push([x, y, z, color]);
-  };
-  for (let y = -4; y <= 1; y++) disc(y, 4.2 - Math.max(0, y) * 0.5, y % 2 ? "#77706a" : "#8a837b"); // rock base
-  const TOWER = 15; // tower height in cubes
-  for (let y = 2; y <= TOWER; y++) {
-    const t = (y - 2) / (TOWER - 2);
-    disc(y, 2.6 - t * 1.0, Math.floor((y - 2) / 3) % 2 ? "#c8402f" : "#f4f1ea"); // red and white bands
-  }
-  disc(TOWER + 1, 2.5, "#2e2a28"); // gallery
-  disc(TOWER + 4, 1.9, "#b8372a"); // roof
-  disc(TOWER + 5, 1.0, "#b8372a");
-  fillBox(cubes, [0, 2, 3], [0, 3, 3], "#3a2a1c"); // door
-  group.add(voxelModel(cubes, { size, jitter: 0.04, seed: 7 }));
-
-  // The lamp room glows.
-  const lampCubes = [];
-  for (let y = TOWER + 2; y <= TOWER + 3; y++) for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) lampCubes.push([x, y, z, "#fff"]);
-  const lamp = voxelModel(lampCubes, { size, jitter: 0, material: new THREE.MeshStandardMaterial({ color: "#fff3c4", emissive: "#ffd980", emissiveIntensity: 3 }) });
-  group.add(lamp);
-  const lampY = (TOWER + 3) * size;
-  const halo = glowSprite("#ffe2a0", 1.5, 0.75);
-  halo.position.y = lampY;
-  group.add(halo);
-
-  // The beam: two see-through wedges of light, back to back, turning around the lamp.
-  const canvas = document.createElement("canvas");
-  canvas.width = 128;
-  canvas.height = 32;
-  const g = canvas.getContext("2d");
-  const along = g.createLinearGradient(0, 0, 128, 0);
-  along.addColorStop(0, "rgba(255,255,255,0.95)");
-  along.addColorStop(0.35, "rgba(255,255,255,0.35)");
-  along.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = along;
-  g.fillRect(0, 0, 128, 32);
-  const across = g.createLinearGradient(0, 0, 0, 32); // soften the top and bottom edges
-  across.addColorStop(0, "rgba(0,0,0,1)");
-  across.addColorStop(0.5, "rgba(0,0,0,0)");
-  across.addColorStop(1, "rgba(0,0,0,1)");
-  g.globalCompositeOperation = "destination-out";
-  g.fillStyle = across;
-  g.fillRect(0, 0, 128, 32);
-  const texture = new THREE.CanvasTexture(canvas);
-  const beamMaterial = new THREE.MeshBasicMaterial({ map: texture, color: "#ffe9b0", transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-  const BEAM = 3.6; // length of the beam in world units
-  const wedge = new THREE.BufferGeometry();
-  // A flat triangle-ish strip: narrow at the lamp, wide at the far end.
-  wedge.setAttribute("position", new THREE.Float32BufferAttribute([0, -0.05, 0, BEAM, -0.42, 0, BEAM, 0.42, 0, 0, 0.05, 0], 3));
-  wedge.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
-  wedge.setIndex([0, 1, 2, 0, 2, 3]);
-  const beams = new THREE.Group();
-  beams.position.y = lampY;
-  [0, Math.PI].forEach((turn) => {
-    // Each beam is two crossed sheets so it reads as a volume from any angle.
-    [0, Math.PI / 2].forEach((twist) => {
-      const sheet = new THREE.Mesh(wedge, beamMaterial);
-      sheet.rotation.set(twist, turn, 0, "YXZ");
-      beams.add(sheet);
-    });
-  });
-  beams.rotation.z = 0.06; // tipped a touch so the beams clear the ground
-  beams.rotation.y = 0.8; // where the beam rests when motion is turned off (radians)
-  group.add(beams);
-
-  const clickTarget = new THREE.Mesh(new THREE.CylinderGeometry(size * 5, size * 5, size * 22, 8), invisibleMaterial);
-  clickTarget.position.y = size * 10;
-  group.add(clickTarget);
-
-  return {
-    group,
-    height: (TOWER + 6) * size,
-    clickTarget,
-    update(time) {
-      beams.rotation.y = time * 0.55; // 0.55 = sweep speed
-      halo.material.opacity = 0.6 + 0.2 * Math.sin(time * 2.2);
-    },
-  };
-}
-
 /* ==========================================================================
    10. PANELS
    Each function fills `body` (the scrolling part of the panel) with HTML.
@@ -1395,8 +1312,8 @@ function buildLighthouse(ctx) {
 // A sacred-fig (peepal) leaf: heart-shaped with a long drip tip. Used as an ornament.
 const LEAF_SVG = `<svg viewBox="0 0 64 100" aria-hidden="true" focusable="false"><path class="leaf-shape" d="M32 12C21 0 2 10 6 33c3 17 18 28 24 40 1.2 6 1.7 14 2 24 .3-10 .8-18 2-24 6-12 21-23 24-40C62 10 43 0 32 12Z"/><path class="leaf-veins" d="M32 3v84M32 30c-6-6-12-8-19-8M32 30c6-6 12-8 19-8M32 44c-5-5-11-7-18-6M32 44c5-5 11-7 18-6M32 57c-3-3-7-5-11-5M32 57c3-3 7-5 11-5"/></svg>`;
 
-// A little lighthouse for the postcard's stamp.
-const STAMP_SVG = `<svg viewBox="0 0 48 60" aria-hidden="true" focusable="false"><path class="stamp-sea" d="M0 50c6-4 10 4 16 0s10 4 16 0 10 4 16 0v10H0Z"/><path class="stamp-tower" d="M19 50l2.5-28h5L29 50Z"/><path class="stamp-band" d="M20.2 36h7.6l.5 6h-8.6Z"/><path class="stamp-lamp" d="M20 16h8v6h-8Z"/><path class="stamp-roof" d="M19 16l5-6 5 6Z"/><path class="stamp-beam" d="M28 18l18-6v10ZM20 18L2 12v10Z"/></svg>`;
+// A little rocket for the postcard's stamp.
+const STAMP_SVG = `<svg viewBox="0 0 48 60" aria-hidden="true" focusable="false"><path class="stamp-flame" d="M19 44h10l-5 14Z"/><path class="stamp-fin" d="M16 32 8 44v5l8-4ZM32 32l8 12v5l-8-4Z"/><path class="stamp-hull" d="M24 5c6 6 8 14 8 24v15H16V29c0-10 2-18 8-24Z"/><path class="stamp-nose" d="M24 5c3.2 3.2 5.2 7 6.4 11H17.6C18.8 12 20.8 8.2 24 5Z"/><circle class="stamp-window" cx="24" cy="25" r="3.6"/></svg>`;
 
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
 const tagList = (tags, className) => (tags && tags.length ? el("ul", { className }, tags.map((tag) => el("li", {}, tag))) : null);
@@ -1540,6 +1457,13 @@ function aboutPanel(body, ctx) {
         p.about.map((text, i) => el("p", { className: i === 0 ? "fn-para fn-para--first" : "fn-para" }, text)),
       ),
 
+      // Hobbies (data: profile.hobbies), right under the bio.
+      p.hobbies?.length > 0 &&
+        el("section", { className: "fn-section" },
+          el("h3", { className: "fn-heading" }, "Hobbies"),
+          el("ul", { className: "fn-stamps" }, p.hobbies.map((hobby) => el("li", {}, hobby))),
+        ),
+
       roles.length > 0 &&
         el("section", { className: "fn-section" },
           el("h3", { className: "fn-heading" }, "Experience"),
@@ -1594,7 +1518,7 @@ function aboutPanel(body, ctx) {
   return null;
 }
 
-/* ---- Say hello: a postcard from the lighthouse -------------------------------------- */
+/* ---- Contact: a postcard (opened by the rocket) ----------------------------------- */
 function helloPanel(body, ctx) {
   const p = ctx.profile;
   // The plain version's address comes from the link in the top bar, so there is one place to change it.
@@ -1604,7 +1528,7 @@ function helloPanel(body, ctx) {
     el("article", { className: "postcard" },
       el("header", { className: "pc-head" },
         el("p", { className: "pc-kicker" }, "Earth"),
-        el("h2", { className: "pc-title" }, "Say hello"),
+        el("h2", { className: "pc-title" }, "Contact"),
       ),
       el("div", { className: "pc-card" },
         el("div", { className: "pc-stamp", html: STAMP_SVG, attrs: { "aria-hidden": "true" } }),

@@ -14,7 +14,7 @@
      4. Shared bits inside panels (kickers, tags, the leaf ornament)
      5. Philosophy  (.leafbook)   the tree's own manuscript
      6. About me    (.fieldnotes) notes from the cabin
-     7. Say hello   (.postcard)   a card from the lighthouse
+     7. Contact     (.postcard)   a postcard, opened by the rocket
      8. Small screens
      9. Reduced motion
    The HTML these rules style is built in js/planets/earth.js, section 10.
@@ -920,7 +920,7 @@ body[data-planet="earth"] .ambient {
   color: #f0d684;
 }
 
-/* 7. Say hello (.postcard) -------------------------------------------------------- */
+/* 7. Contact (.postcard) -------------------------------------------------------- */
 .panel[data-planet="earth"] .pc-title {
   margin-top: 0.5rem;
   font-family: var(--font-display);
@@ -942,7 +942,7 @@ body[data-planet="earth"] .ambient {
     0 2px 0 rgba(255, 255, 255, 0.6) inset;
   transform: rotate(-1.1deg);
 }
-/* The stamp: perforated edge, a lighthouse inside. */
+/* The stamp: perforated edge, a rocket inside. */
 .panel[data-planet="earth"] .pc-stamp {
   position: absolute;
   top: 1.2rem;
@@ -960,22 +960,20 @@ body[data-planet="earth"] .ambient {
   height: auto;
   background: linear-gradient(180deg, #1c2a4a, #3d4a6b 62%, #c9703f);
 }
-.panel[data-planet="earth"] .stamp-sea {
-  fill: #17325e;
-}
-.panel[data-planet="earth"] .stamp-tower {
+.panel[data-planet="earth"] .stamp-hull {
   fill: #f6efe0;
 }
-.panel[data-planet="earth"] .stamp-band,
-.panel[data-planet="earth"] .stamp-roof {
+.panel[data-planet="earth"] .stamp-nose,
+.panel[data-planet="earth"] .stamp-fin {
   fill: #b8372a;
 }
-.panel[data-planet="earth"] .stamp-lamp {
-  fill: #ffd76a;
+.panel[data-planet="earth"] .stamp-window {
+  fill: #8fd8f0;
+  stroke: #2a2118;
+  stroke-width: 1.2;
 }
-.panel[data-planet="earth"] .stamp-beam {
-  fill: #ffe9a8;
-  opacity: 0.55;
+.panel[data-planet="earth"] .stamp-flame {
+  fill: #ffd76a;
 }
 /* The postmark: two rings of red ink struck across the corner of the stamp. */
 .panel[data-planet="earth"] .pc-postmark {
@@ -1110,7 +1108,7 @@ body[data-planet="earth"] .ambient {
     transform: translateX(-50%);
     text-shadow: 0 0 8px #04050a, 0 0 3px #04050a;
   }
-  /* Tags get smaller, and the lighthouse's tag opens to the left so it stays on screen. */
+  /* Tags get smaller, and the rocket's tag opens to the left so it stays on screen. */
   .marker[data-planet="earth"][data-hotspot] .marker-text strong {
     font-size: 0.88rem;
   }

@@ -10,7 +10,7 @@
      Io                  -> Equi (upcoming)                       (#/jupiter/io)
      Europa              -> InPlay Global                         (#/jupiter/europa)
      Ganymede            -> Balyasny Asset Management             (#/jupiter/ganymede)
-     Callisto            -> scenery only (the portfolio project is on Venus)
+     Callisto            -> Contact: the shared rocket stands on its north pole (js/rocket.js)
 
    All the words about you come from `profile` in js/data.js. Nothing in this
    file states a fact about you; it only arranges what is in the data.
@@ -44,6 +44,7 @@
    ========================================================================== */
 import * as THREE from "three";
 import { notesFor } from "../data.js"; // which bullets of a role this planet shows
+import { makeRocket } from "../rocket.js"; // the contact rocket every planet shares
 import { voxelSphere, voxelMaterial, atmosphere, glowSprite, makeNoise, mulberry32, latLon, el, linkAttrs, SUN_DIR } from "../kit.js";
 
 /* ==========================================================================
@@ -826,13 +827,22 @@ export default {
       };
     });
 
+    /* ---- the contact rocket, standing on Callisto's north pole ---- */
+    const rocketMoon = moons.find((moon) => moon.def.id === "callisto");
+    const rocket = makeRocket({ cube: rocketMoon.radius * 0.065, reducedMotion: ctx.reducedMotion });
+    // The moon is made of cubes, so stand the pad on the top of the highest one at the pole.
+    rocket.group.position.y = rocketMoon.radius * (1 + 1 / rocketMoon.def.voxels);
+    rocketMoon.pivot.add(rocket.group); // the pivot orbits but does not spin, so the rocket stays upright
+
     /* ---- hotspots ---- */
     // What each moon's marker says: the thing inside, not the moon's name.
     // `hint` is an optional small second line (only used for "upcoming").
+    // `id` (optional) = the name used in the URL, if it should not be the moon's name.
     const moonLabels = {
       io: { label: "Equi", hint: "upcoming" },
       europa: { label: "InPlay Global" },
       ganymede: { label: "Balyasny" },
+      callisto: { label: "Contact", id: "hello" },
     };
     const hotspots = [
       {
@@ -846,9 +856,9 @@ export default {
         zoom: 0.56,
         occludeRadius: giant * 0.97,
       },
-      // Only moons that hold something get a marker (Callisto is scenery).
+      // One marker per moon.
       ...moons.filter((moon) => moonLabels[moon.def.id]).map((moon) => ({
-        id: moon.def.id,
+        id: moonLabels[moon.def.id].id || moon.def.id,
         label: moonLabels[moon.def.id].label,
         hint: moonLabels[moon.def.id].hint,
         anchor: moon.anchor,
@@ -856,8 +866,15 @@ export default {
         kind: "orbit",
         zoom: (moon.def.radius * giant * 2.1) / MOON_CLOSEUP,
         occludeRadius: giant * 0.98,
-        onOpen: () => (moon.open = true),
-        onClose: () => (moon.open = false),
+        onOpen: () => {
+          moon.open = true;
+          // The rocket waits a moment, so the moon has glided into view before it takes off.
+          if (moon === rocketMoon) rocket.launch(0.9);
+        },
+        onClose: () => {
+          moon.open = false;
+          if (moon === rocketMoon) rocket.land();
+        },
       })),
     ];
 
@@ -869,6 +886,7 @@ export default {
 
     function update(dt, time, state) {
       clock += dt * motion * FLOW;
+      rocket.update(dt, time);
 
       // 1. Bands: each slab turns at its own speed.
       for (const slab of slabs) slab.holder.rotation.y = slab.phase + slab.speed * clock;
@@ -1094,6 +1112,7 @@ export default {
   // Called by js/core.js when a marker is opened. See section 10.
   renderPanel(id, body, ctx) {
     if (id === "thesis") return renderThesis(body, ctx);
+    if (id === "hello") return renderContact(body, ctx);
     return renderDesk(id, body, ctx);
   },
 };
@@ -1142,6 +1161,7 @@ function contents(currentId, ctx) {
   const items = [
     { id: "thesis", name: "Pitches" },
     ...["io", "europa", "ganymede"].map((id) => ({ id, name: MOON_NOTES[id].organization })),
+    { id: "hello", name: "Contact" },
   ];
   return el(
     "nav",
@@ -1163,6 +1183,28 @@ function contents(currentId, ctx) {
       ),
     ),
   );
+}
+
+/** Contact: every way to reach me, from profile.socials in js/data.js. Opened by the rocket on Callisto. */
+function renderContact(body, ctx) {
+  const { profile } = ctx;
+  body.append(
+    el(
+      "article",
+      { className: "jv jv-desk jv-contact" },
+      masthead("Jupiter", "Contact", profile.name),
+      profile.socials.map((social) =>
+        el(
+          "a",
+          { className: "jv-jump", href: social.url, ...linkAttrs(social.url) },
+          el("span", {}, el("span", { className: "jv-contact-label" }, social.label), social.handle),
+          el("span", { attrs: { "aria-hidden": "true" } }, "↗"),
+        ),
+      ),
+      contents("hello", ctx),
+    ),
+  );
+  return null;
 }
 
 /** Wrap the first occurrence of each phrase in a <span class="..."> (for typographic emphasis only). */
@@ -1328,10 +1370,8 @@ function renderDesk(id, body, ctx) {
     article.append(el("p", { className: "jv-text" }, "Nothing is filed here yet."));
   } else {
     const alsoOnMars = job.planets.includes("mars");
-    const mentionsPitches = profile.markets.pitches.some((p) => {
-      const ticker = p.title.match(/\(([A-Z.]{1,6})\)/)?.[1];
-      return ticker && job.notes.some((note) => note.includes(`(${ticker})`));
-    });
+    // `relatedPitches: true` on a role in js/data.js adds a button to the pitches page.
+    const mentionsPitches = job.relatedPitches === true;
     add(
       article,
       // Dateline, the way a wire story opens: PLACE — DATE.

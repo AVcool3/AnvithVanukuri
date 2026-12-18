@@ -116,11 +116,16 @@ export const profile = {
 
   // "Experience". Order here doesn't matter: the renderers sort by `period`
   // (newest first) by reading the first "Month YYYY" in the string.
+  // - `notes` = a short, general description of the role. Keep it to one line
+  //   per kind of work, with no figures, client names or model names.
   // - `upcoming: true` shows a small "upcoming" badge.
   // - `planets` = where the role appears in the space version (see the top of this file).
-  // - `notesOn` (optional) = which bullets each planet shows, by position (0 = first).
+  // - `notesOn` (optional) = which notes each planet shows, by position (0 = first).
   //   Use it when a role is on two planets, so each shows only its own side.
-  //   The classic site always shows every bullet.
+  //   The classic site always shows every note.
+  // - `tools` (optional) = tools used in the role. Never shown as text; the Mars
+  //   "Stack" page uses it to link each tool to the roles where it was used.
+  // - `relatedPitches: true` (optional) adds a "See the pitches" button on Jupiter.
   experiences: [
     {
       role: "Incoming Quantitative Research Intern",
@@ -129,9 +134,7 @@ export const profile = {
       location: "New York, NY",
       period: "January 2027",
       upcoming: true,
-      notes: [
-        "Expected to conduct research on portfolio optimization and risk management strategies for a multi-strategy hedge fund.",
-      ],
+      notes: ["Expected to work on portfolio optimization and risk management research."],
     },
     {
       role: "Quantitative Research Intern",
@@ -140,12 +143,11 @@ export const profile = {
       location: "Chicago, IL",
       period: "August 2026 – September 2026",
       notes: [
-        "Developer and researcher on a new Performance Securities Exchange backed by MEMX and tZERO.",
-        "Built market-order execution logic in Go and Java: price-time priority matching and partial fills.",
-        "Added balance checks and notional order limits that stop trades exceeding available funds or new-user exposure thresholds.",
-        "Implemented and tested LMSR and Avellaneda–Stoikov options market-making models in trading simulations, tuning liquidity sensitivity and inventory-based quote adjustments to evaluate their effect on bid/ask spreads and P&L.",
+        "Engineering work on order execution for a new securities exchange.",
+        "Research on options market-making models in trading simulations.",
       ],
-      notesOn: { mars: [0, 1, 2], jupiter: [0, 3] },
+      notesOn: { mars: [0], jupiter: [1] },
+      tools: ["Go", "Java"],
     },
     {
       role: "Materials Captain & Student Investment Fund Analyst",
@@ -153,12 +155,8 @@ export const profile = {
       planets: ["jupiter"],
       location: "Chicago, IL",
       period: "March 2026 – Present",
-      notes: [
-        "Lead a team of 12 students that values, pitches, and sizes materials positions for a $100k long/short student portfolio.",
-        "Trained for 40 weeks by Balyasny Asset Management analysts on business research and long/short equity strategy.",
-        "Built farmer TAM and income models for a long on Corteva (CTVA), using satellite imagery and FireCrawl.",
-        "Pitched a capital structure trade on CoreWeave (CRWV): its debt looked mispriced relative to option premiums inflated by neocloud demand. Structured a hedge using Nebius (NBIS) and prediction-market contracts.",
-      ],
+      notes: ["Lead the materials team that values, pitches, and sizes positions for a long/short student portfolio."],
+      relatedPitches: true,
     },
     {
       role: "M&A Product Engineering Intern",
@@ -166,11 +164,8 @@ export const profile = {
       planets: ["mars"],
       location: "Rolling Meadows, IL",
       period: "May 2026 – July 2026",
-      notes: [
-        "Built Python/Azure Data Lake pipelines for claims analytics across 10K+ documents and 259 acquisitions.",
-        "Built a React/SharePoint M&A diligence console that centralizes IT/HR workflows across 2,120 employees.",
-        "Integrated ServiceNow and Teams APIs; evaluated Copilot retrieval, document indexing, and information extraction.",
-      ],
+      notes: ["Built data pipelines and an internal console for M&A diligence."],
+      tools: ["Python", "Azure", "React"],
     },
     {
       role: "Product Engineer Lead",
@@ -178,10 +173,8 @@ export const profile = {
       planets: ["mars"],
       location: "Evanston, IL",
       period: "April 2026 – June 2026",
-      notes: [
-        "Built a revision-history viewer for PLC code with FastAPI and Git: REST endpoints serve commit metadata and code diffs to an interactive interface.",
-        "Built the company website and supported technical demos of manufacturing SaaS workflows, helping secure the company's first Fortune 500 client.",
-      ],
+      notes: ["Built a revision-history tool for industrial control (PLC) code, and the company website."],
+      tools: ["FastAPI", "Git", "REST"],
     },
   ],
 
@@ -233,9 +226,11 @@ export const profile = {
       "Both papers are from high school. For the first, I wrote the code that fits orbits to historical measurements of nine visual double stars using Hamiltonian Monte Carlo, and compared the estimates with the Washington Double Star catalog. For the second, three of us measured the angular separation and position angle of three binary systems using speckle interferometry on the Boyce Astro Research Observatory's telescope.",
   },
 
-  // "Skills & Activities" on the classic site; "Activities" on Earth.
+  // "Skills, Activities & Hobbies" on the classic site; "Activities" on Earth.
   skills: ["Financial valuation", "Market research", "Data visualization", "FactSet", "Grata", "Tableau", "Figma", "Attio", "Stan", "Microsoft Office"],
   languages: ["Telugu", "Spanish (conversational)"], // spoken languages
+  // "Hobbies": on Earth's "About me" page and in the classic site's "Skills, Activities & Hobbies".
+  hobbies: ["Volleyball", "Animal pencil sketching", "Chicago Bears", "Hula-hooping", "Olivia Rodrigo"],
   activities: ["Northwestern Investment Management Group", "NUIBC Early Insights Program", "Data Science & Analytics", "LEND Evanston", "Intramural volleyball", "Phi Kappa Psi"],
 
   // Tech stack (résumé "Additional" section). Shown on Mars and on the classic site.

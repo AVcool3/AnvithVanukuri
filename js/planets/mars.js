@@ -9,9 +9,11 @@
    into one part of the tech work:
 
        the habitat dome  ->  StudioHone        (#/mars/studiohone)
-       the rover         ->  Field work        (#/mars/fieldwork)
+       the rover         ->  Experience        (#/mars/fieldwork)
        the comms dish    ->  Stack             (#/mars/stack)
-       the rocket + pad  ->  Builds            (#/mars/builds)
+       the greenhouse    ->  Projects          (#/mars/builds)
+       the rocket + pad  ->  Contact           (#/mars/hello)
+                             (the rocket is shared by every planet: js/rocket.js)
 
    Every word about the person comes from js/data.js (`profile`). The only
    text written here is interface copy (headings, labels) and a little
@@ -22,7 +24,7 @@
      2. GEOGRAPHY       volcanoes, canyons, basins (real coordinates)
      3. TERRAIN         turns the geography into heights + colors
      4. MODEL HELPERS   tiny tools for drawing buildings out of cubes
-     5. BUILDINGS       habitat, greenhouse, rocket, dish, solar, rover ...
+     5. BUILDINGS       habitat, greenhouse, launch pad, dish, solar, rover ...
      6. THE PLANET      export default { ... build() ... }
           6a. ground        the voxel globe + "where is the ground here?"
           6b. outpost       placing the buildings
@@ -35,6 +37,7 @@
 import * as THREE from "three";
 import { notesFor } from "../data.js"; // which bullets of a role this planet shows
 import { voxelSphere, voxelMaterial, placeOnSurface, latLon, atmosphere, glowSprite, makeNoise, mulberry32, el, linkAttrs, ease } from "../kit.js";
+import { makeRocket } from "../rocket.js"; // the contact rocket every planet shares
 
 /* ==========================================================================
    1. SETTINGS
@@ -672,46 +675,6 @@ function padModel() {
   return m;
 }
 
-/** The rocket. Its own model so it can lift off the pad. */
-function rocketModel() {
-  const m = newModel();
-  // Engine bell.
-  disc(m, 0, 0, 1.6, 1, 2, B.dark);
-  // Body: an eight-sided tube with painted bands.
-  for (let y = 3; y <= 22; y++)
-    disc(m, 0, 0, 2.6, y, y, (x, z, dist) => {
-      if (y === 5 || y === 6) return "#3a3533"; // interstage
-      if ((y === 12 || y === 13) && dist > 1.6) return (x + z + y) % 2 === 0 ? B.dark : B.hull; // checker band
-      if (y === 19 || y === 20) return B.orange;
-      return B.hull;
-    });
-  // Nose cone, getting narrower.
-  disc(m, 0, 0, 2.2, 23, 24, B.hull);
-  disc(m, 0, 0, 1.5, 25, 26, B.red);
-  disc(m, 0, 0, 1.0, 27, 28, B.red);
-  box(m, [0, 29, 0], [0, 30, 0], B.red);
-  // Porthole on the front.
-  box(m, [0, 16, 2], [0, 17, 2], B.cyan, "glow");
-  box(m, [-1, 16, 2], [-1, 17, 2], B.dark);
-  box(m, [1, 16, 2], [1, 17, 2], B.dark);
-  // Four fins that double as landing legs.
-  [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dz]) => {
-    for (let i = 0; i < 3; i++) box(m, [dx * (3 + i), 1 - (i === 2 ? 1 : 0), dz * (3 + i)], [dx * (3 + i), 8 - i * 3, dz * (3 + i)], B.red);
-    put(m, dx * 5, 0, dz * 5, B.dark);
-  });
-  return m;
-}
-
-/** The rocket's flame (only shown while the engine is lit). Points down from y = 0. */
-function flameModel() {
-  const m = newModel();
-  for (let y = 0; y < 11; y++) {
-    const r = y < 3 ? 1.6 : y < 6 ? 1.2 : y < 9 ? 0.7 : 0;
-    disc(m, 0, 0, r, -y - 1, -y - 1, y < 4 ? B.flameHot : B.flame, "glow");
-  }
-  return m;
-}
-
 /** Comms: the pedestal for the big dish, three masts and an equipment shed. */
 function commsModel() {
   const m = newModel();
@@ -990,21 +953,16 @@ export default {
     outpost.add(annexModel(), annexSite.matrix);
     const greenhouseSite = stand(SITE.greenhouse, 8, 5);
     outpost.add(greenhouseModel(), greenhouseSite.matrix);
+    group.add(greenhouseSite); // in the scene so its click box (see hotspots) works
 
-    // Launch pad (static) and the rocket (its own meshes, so it can fly).
+    // Launch pad (static) and the contact rocket standing on it (js/rocket.js).
     const padSite = stand(SITE.pad, -20, 6);
     outpost.add(padModel(), padSite.matrix);
     group.add(padSite);
-    const rocket = meshesFor(rocketModel(), 3);
-    padSite.add(rocket);
-    const flameMaterial = glowMaterial.clone();
-    const flame = meshesFor(flameModel(), 1, { ...MATERIALS, glow: flameMaterial });
-    flame.position.y = CELL * 1.2;
-    flame.visible = false;
-    rocket.add(flame);
-    const flameGlow = glowSprite(0xff9a3c, 3.2, 0);
-    flameGlow.position.y = -CELL * 2;
-    rocket.add(flameGlow);
+    const rocket = makeRocket({ cube: CELL * 1.4, pad: false, reducedMotion: ctx.reducedMotion }); // pad: false = Mars has its own
+    rocket.group.position.y = CELL * 0.5; // on top of the pad's concrete
+    rocket.group.rotation.y = 20 / DEG; // undo the pad's turn, so the porthole faces the visitor
+    padSite.add(rocket.group);
     // The red light on top of the service tower.
     const towerBeacon = glowSprite(0xff3b28, 0.9, 1);
     towerBeacon.position.set(-10 * CELL, 32.5 * CELL, 0);
@@ -1244,8 +1202,7 @@ export default {
     updateDevils(0);
 
     /* ---- 6e. hotspots ------------------------------------------------- */
-    // `engine` is flipped by the Builds marker: opening it lights the rocket for a short hop.
-    const state = { engine: 0, hop: 0, parked: 0, uplink: 0, uplinkNow: 0, lab: 0, labNow: 0, power: 1 };
+    const state = { parked: 0, uplink: 0, uplinkNow: 0, lab: 0, labNow: 0, power: 1 };
     const roverAnchor = new THREE.Object3D();
     roverAnchor.position.y = 1.0;
     rover.add(roverAnchor);
@@ -1289,13 +1246,23 @@ export default {
       {
         id: "builds",
         label: "Projects",
-        anchor: anchorOver(padSite, 3.35),
-        object: hitBox(padSite, 2.2, 3.0, 2.2, 1.5),
+        anchor: anchorOver(greenhouseSite, 1.25),
+        object: hitBox(greenhouseSite, 2.0, 0.9, 1.3, 0.35),
+        focusAngle: 52,
+        focusHeight: 1.02,
+        zoom: 0.27,
+      },
+      {
+        // The contact rocket: opening the page launches it, closing the page lands it.
+        id: "hello",
+        label: "Contact",
+        anchor: rocket.anchor,
+        object: rocket.hit,
         focusAngle: 58,
         focusHeight: 1.17,
         zoom: 0.33,
-        onOpen: () => (state.engine = 1),
-        onClose: () => (state.engine = 0),
+        onOpen: () => rocket.launch(),
+        onClose: () => rocket.land(),
       },
     ];
 
@@ -1341,19 +1308,8 @@ export default {
       rover.position.addScaledVector(up.copy(rover.position).normalize(), Math.sin(time * 9) * 0.004 * drive.speed); // a little suspension bounce
       headlight.material.opacity = 0.85 + 0.1 * Math.sin(time * 13);
 
-      // Rocket: while the Builds panel is open the engine lights and it hovers over the pad.
-      state.hop = THREE.MathUtils.damp(state.hop, state.engine, state.engine ? 0.9 : 1.4, dt);
-      const lift = ease.inOut(clamp(state.hop, 0, 1));
-      const burning = state.hop > 0.015 && (state.engine === 1 || state.hop > 0.03);
-      rocket.position.y = lift * 1.25 + (burning ? Math.sin(time * 1.3) * 0.05 * lift : 0);
-      rocket.position.x = burning ? Math.sin(time * 31) * 0.004 : 0;
-      flame.visible = burning;
-      if (burning) {
-        const flicker = 0.8 + 0.25 * Math.sin(time * 37) + 0.15 * Math.sin(time * 23.7);
-        flame.scale.set(1, (0.55 + lift * 0.75) * flicker, 1);
-        flameMaterial.color.setScalar(GLOW_STRENGTH * (1.1 + 0.3 * flicker));
-      }
-      flameGlow.material.opacity = burning ? 0.55 + 0.2 * Math.sin(time * 29) : 0;
+      // The contact rocket: takes off / lands when its page opens / closes.
+      rocket.update(dt, time);
 
       updateDevils(time);
     }
@@ -1381,12 +1337,13 @@ export default {
    All facts come from ctx.profile. Class names start with "mc-" (mission control).
    ========================================================================== */
 
-// The four pages, in tab order. `tab` is the name shown on the tab.
+// The five pages, in tab order. `tab` is the name shown on the tab.
 const CONSOLES = [
   { id: "studiohone", tab: "StudioHone" },
   { id: "fieldwork", tab: "Experience" },
   { id: "stack", tab: "Stack" },
   { id: "builds", tab: "Projects" },
+  { id: "hello", tab: "Contact" },
 ];
 
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
@@ -1533,7 +1490,7 @@ function renderConsole(id, body, ctx) {
   if (id === "stack") {
     // Everything on Mars that can mention a tool: [name shown, text to search, console to open].
     const sources = [
-      ...profile.experiences.filter((x) => (x.planets || []).includes("mars")).map((x) => [x.organization, x.notes.join(" "), "fieldwork"]),
+      ...profile.experiences.filter((x) => (x.planets || []).includes("mars")).map((x) => [x.organization, [...x.notes, ...(x.tools || [])].join(" "), "fieldwork"]), // `tools` is the hidden list on each role in js/data.js
       [profile.studiohone.name, [profile.studiohone.line, ...profile.studiohone.notes].join(" "), "studiohone"],
       ...profile.projects.filter((p) => p.title !== profile.studiohone.name).map((p) => [p.title, [p.description, ...(p.tags || [])].join(" "), "builds"]),
     ];
@@ -1599,6 +1556,27 @@ function renderConsole(id, body, ctx) {
               project.repo && el("a", { className: "mc-btn mc-btn--main", href: project.repo, ...linkAttrs(project.repo) }, project.linkLabel || "open", el("span", { attrs: { "aria-hidden": "true" } }, " ↗")),
               project.title === profile.studiohone.name && jump("studiohone", "more on StudioHone →"),
             ),
+          ),
+        ),
+      );
+    });
+    main.append(list);
+  }
+
+  /* --------------------------------------------------------------------
+     Contact: every way to reach me, from profile.socials in js/data.js.
+     -------------------------------------------------------------------- */
+  if (id === "hello") {
+    add(el("h2", { className: "mc-title" }, "Contact"));
+    const list = el("ul", { className: "mc-builds mc-contacts" });
+    profile.socials.forEach((social) => {
+      list.append(
+        reveal(
+          el(
+            "li",
+            { className: "mc-build mc-contact" },
+            el("span", { className: "mc-build-id" }, social.label),
+            el("a", { className: "mc-btn mc-btn--main", href: social.url, ...linkAttrs(social.url) }, social.handle, el("span", { attrs: { "aria-hidden": "true" } }, " ↗")),
           ),
         ),
       );

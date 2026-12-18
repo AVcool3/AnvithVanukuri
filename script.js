@@ -313,6 +313,7 @@ function renderMargins() {
     { label: "tools", items: profile.skills },
     { label: "languages", items: profile.languages || [] },
     { label: "activities", items: profile.activities },
+    { label: "hobbies", items: profile.hobbies || [] },
   ].filter((group) => group.items.length);
 
   groups.forEach((group) => {

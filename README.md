@@ -29,7 +29,7 @@ Calm graphics, all drawn in code:
 Scrollable parts:
 
 - **Experience** scrolls sideways — drag, arrow buttons, or arrow keys
-- **Skills & Activities** drift as slow marquee lines
+- **Skills, Activities & Hobbies** drift as slow marquee lines
 - every section fades up as it enters view; the thin bar at the top tracks progress
 
 All motion respects `prefers-reduced-motion`.
@@ -52,7 +52,7 @@ a component.
 | 06 Experience     | `profile.experiences` (sorted newest → oldest automatically) |
 | 07 Research       | `profile.publications` (sorted newest first; `glyph: "stars"` or `"frontier"`) |
 | 08 Coursework     | `profile.courses` |
-| 09 Skills & Activities | `profile.stack`, `profile.skills`, `profile.languages`, `profile.activities` |
+| 09 Skills, Activities & Hobbies | `profile.stack`, `profile.skills`, `profile.languages`, `profile.activities`, `profile.hobbies` |
 | 10 Projects       | `profile.projects` |
 | 11 Contact        | `profile.socials` |
 
@@ -77,8 +77,8 @@ two `classic.html` links in `index.html` and the `./` link in the notebook foote
 
 | Planet  | What lives there                          | Files                                             |
 | ------- | ----------------------------------------- | ------------------------------------------------- |
-| Earth   | philosophy, about me, contact             | `js/planets/earth.js`, `css/planets/earth.css`     |
-| Mars    | StudioHone, engineering experience, stack, projects | `js/planets/mars.js`, `css/planets/mars.css`    |
+| Earth   | philosophy, about me (with hobbies)       | `js/planets/earth.js`, `css/planets/earth.css`     |
+| Mars    | StudioHone, engineering experience, stack, projects (the greenhouse) | `js/planets/mars.js`, `css/planets/mars.css`    |
 | Jupiter | pitches and write-ups, finance roles on three moons | `js/planets/jupiter.js`, `css/planets/jupiter.css` |
 | Venus   | research papers and the portfolio project | `js/planets/venus.js`, `css/planets/venus.css`     |
 
@@ -86,12 +86,16 @@ two `classic.html` links in `index.html` and the `./` link in the notebook foote
   the bottom nav and the URL (`#/mars/stack`). Its `SETTINGS` block at the top holds
   the numbers worth tuning (flight time, zoom, which planet is home).
 - `js/kit.js` is the shared toolkit for building blocky things.
+- `js/rocket.js` is the contact rocket. Every planet has one: its marker says "Contact",
+  opening it launches the rocket and closing the page lands it. Each planet draws its own
+  contact page from `profile.socials`. Colors, shape and timing are at the top of that file.
 - `css/space.css` styles the shared chrome; each planet's CSS is scoped to
   `body[data-planet="…"]` so one planet's look can't leak into another.
 - `docs/PLANET_GUIDE.md` explains how a planet is put together, and how to add one.
 - Which role shows on which planet is the `planets: [...]` list on each entry of
-  `profile.experiences`. If a role is on two planets, `notesOn` picks which bullets
-  each planet shows.
+  `profile.experiences`. If a role is on two planets, `notesOn` picks which notes
+  each planet shows. Role notes are kept short and general; a role's hidden `tools`
+  list is what links it to the tools on the Mars "Stack" page.
 - Three.js is vendored in `vendor/three/`, so there is still no build step.
 
 Handy URL switches: `?planet=mars`, `?open=stack`, `?fx=0` (no glow, faster),

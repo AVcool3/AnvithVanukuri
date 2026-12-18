@@ -777,6 +777,15 @@ body[data-planet="venus"] .title-tagline {
   transform: translateX(4px);
 }
 
+/* Contact page: the same boxes, used as links, one per line. */
+.panel[data-planet="venus"] a.vn-jump {
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.panel[data-planet="venus"] .vn-contacts {
+  grid-template-columns: 1fr;
+}
+
 /* 12. Small screens ----------------------------------------------------------------- */
 @media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
   body[data-planet="venus"] .title-kicker {
@@ -808,6 +817,10 @@ body[data-planet="venus"] .title-tagline {
   .marker[data-planet="venus"].is-hover .marker-text {
     transform: translateX(-50%) translateY(-3px);
   }
+  /* (The contact rocket stands near the right edge too, so its label opens left as well.) */
+  .marker[data-planet="venus"][data-hotspot="hello"] .marker-text,
+  .marker[data-planet="venus"][data-hotspot="hello"]:hover .marker-text,
+  .marker[data-planet="venus"][data-hotspot="hello"]:focus-visible .marker-text,
   .marker[data-planet="venus"][data-hotspot="binary"] .marker-text,
   .marker[data-planet="venus"][data-hotspot="binary"]:hover .marker-text,
   .marker[data-planet="venus"][data-hotspot="binary"]:focus-visible .marker-text {

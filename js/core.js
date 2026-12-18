@@ -901,11 +901,11 @@ dom.wordmark.addEventListener("click", (event) => {
   else travelTo(HOME);
 });
 
-// "contact" in the top bar: fly home if needed, then open the contact page.
-// Which marker it opens is the link's data-hotspot attribute in index.html.
-dom.contactLink?.addEventListener("click", async (event) => {
+// "contact" in the top bar: opens the contact page of the planet you are on
+// (every planet has the rocket). Which marker it opens is the link's
+// data-hotspot attribute in index.html.
+dom.contactLink?.addEventListener("click", (event) => {
   event.preventDefault();
-  if (current.def.id !== HOME) await travelTo(HOME);
   openHotspot(dom.contactLink.dataset.hotspot);
 });
 

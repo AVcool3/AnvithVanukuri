@@ -7,6 +7,7 @@ index.html            the page shell (canvas, title, markers, panel, nav)
 css/space.css         shared styles for that shell
 js/core.js            the engine: sky, camera, flights, markers, panel, URL
 js/kit.js             shared toolkit: voxelSphere, voxelModel, atmosphere, noise, el()
+js/rocket.js          the contact rocket every planet has (hotspot id "hello")
 js/data.js            ALL personal content (one `profile` object)
 js/planets/<id>.js    one planet: how it looks + what its panels say
 css/planets/<id>.css  that planet's design (title, markers, panels, mood layer)
@@ -85,6 +86,23 @@ export default {
 
 Orientation: `latLon(lat, lon)` gives a direction. `lon 0` faces the camera when the planet
 first appears, `lat +90` is the north pole. So something at `latLon(35, 0)` is visible, upper-middle, on arrival.
+
+## The contact rocket
+
+Every planet has the same rocket, and its hotspot id is always `hello` (the "contact"
+link in the top bar opens `hello` on whichever planet you are at).
+
+```js
+import { makeRocket } from "../rocket.js";
+
+const rocket = makeRocket({ cube: 0.09, reducedMotion: ctx.reducedMotion }); // 21 cubes tall
+placeOnSurface(rocket.group, latLon(10, 30), groundHeight);
+group.add(rocket.group);
+hotspots.push({ id: "hello", label: "Contact", anchor: rocket.anchor, object: rocket.hit,
+                onOpen: () => rocket.launch(), onClose: () => rocket.land() });
+// in update():  rocket.update(dt, time);
+// in renderPanel():  if (id === "hello") -> a page of links built from profile.socials
+```
 
 ## Styling rules
 

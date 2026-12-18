@@ -983,6 +983,24 @@ body[data-planet="mars"].is-loading .ambient::after {
   margin-top: 1rem;
 }
 
+/* 10b. Contact: one row per way to reach me (same cards as Projects, laid out in a line) -- */
+.panel[data-planet="mars"] .mc-contact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.1rem;
+  padding: 0.95rem 1.2rem;
+}
+.panel[data-planet="mars"] .mc-contact .mc-build-id {
+  position: static;
+  flex: 0 0 5.6rem;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+}
+.panel[data-planet="mars"] .mc-contact .mc-btn {
+  overflow-wrap: anywhere;
+}
+
 /* 11. Footer + reveal ------------------------------------------------------------------ */
 .panel[data-planet="mars"] .mc-foot {
   display: flex;

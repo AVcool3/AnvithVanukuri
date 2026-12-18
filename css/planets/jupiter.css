@@ -407,6 +407,22 @@ body[data-planet="jupiter"] .hint {
   transform: translateX(4px);
 }
 
+/* Contact page: the same boxes, used as links. The small label sits before the address. */
+.panel[data-planet="jupiter"] a.jv-jump {
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.panel[data-planet="jupiter"] .jv-contact-label {
+  display: inline-block;
+  min-width: 6.2rem;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--jv-ochre);
+}
+
 /* "Elsewhere on Jupiter": the list of the other markers at the foot of every panel. */
 .panel[data-planet="jupiter"] .jv-contents {
   margin-top: 2.6rem;

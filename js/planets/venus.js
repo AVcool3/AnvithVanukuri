@@ -35,6 +35,7 @@ import {
   voxelSphere, voxelModel, voxelMaterial, fillBox, placeOnSurface, latLon,
   atmosphere, glowSprite, makeNoise, mulberry32, el, linkAttrs, SUN_DIR,
 } from "../kit.js";
+import { makeRocket } from "../rocket.js"; // the contact rocket every planet shares
 
 /* ==========================================================================
    1. SETTINGS
@@ -67,6 +68,8 @@ const LOOK = {
   // --- where things are (latitude, longitude in degrees; lon 0 faces you on arrival) ---
   observatoryAt: [35, 22],
   balloonAt: [-6, -20],
+  rocketAt: [2, 50],    // the contact rocket's floating pad
+  rocketCube: 0.085,    // size of one rocket cube (the rocket is 21 cubes tall)
 
   // --- the double star ---
   starPeriod: 28,         // seconds for one full orbit
@@ -1007,6 +1010,22 @@ export default {
     placeOnSurface(balloon.station, balloonDir, clouds.top + 0.7, 20);
     group.add(balloon.station);
 
+    // --- The contact rocket (js/rocket.js) on a floating pad: a brass keel hangs under it, with a lamp.
+    const rocket = makeRocket({ cube: LOOK.rocketCube, reducedMotion: ctx.reducedMotion, colors: { pad: COLORS.walnut, padMark: COLORS.brass } });
+    {
+      const keel = [];
+      for (let y = -3; y >= -8; y--) {
+        const radius = 6.2 + (y + 2) * 1.05; // narrows toward the bottom
+        for (let x = -6; x <= 6; x++) for (let z = -6; z <= 6; z++) if (Math.hypot(x, z) <= radius) keel.push([x, y, z, y % 2 ? COLORS.brassDark : COLORS.brass]);
+      }
+      rocket.group.add(voxelModel(keel, { size: LOOK.rocketCube, seed: 31, jitter: 0.05 }));
+      const lamp = noClick(glowSprite(0xffa23a, 1.3, 0.55));
+      lamp.position.y = -LOOK.rocketCube * 9.5;
+      rocket.group.add(lamp);
+    }
+    placeOnSurface(rocket.group, latLon(...LOOK.rocketAt), clouds.top + 0.95);
+    group.add(rocket.group);
+
     // --- The double star and the dotted sight line from the telescope to it.
     const stars = makeDoubleStar(ctx);
     orbit.add(stars.group);
@@ -1054,6 +1073,18 @@ export default {
         focusHeight: (clouds.top + balloon.height * 0.5) / this.radius,
         zoom: 0.5,
       },
+      {
+        // The contact rocket: opening the page launches it, closing the page lands it.
+        id: "hello",
+        label: "Contact",
+        anchor: rocket.anchor,
+        object: rocket.hit,
+        focusAngle: 52,
+        focusHeight: (clouds.top + 0.95 + rocket.height * 0.5) / this.radius,
+        zoom: 0.5,
+        onOpen: () => rocket.launch(),
+        onClose: () => rocket.land(),
+      },
     ];
 
     function update(dt, time, state) {
@@ -1072,6 +1103,7 @@ export default {
       stars.group.getWorldPosition(starWorld);
       observatory.update(dt, time, starWorld, moving);
       if (moving) balloon.update(time);
+      rocket.update(dt, time);
 
       // The sight line: from the end of the telescope to the pair, only while it can see them.
       orbit.getWorldPosition(center);
@@ -1096,6 +1128,7 @@ export default {
     if (hotspotId === "observatory") return panelObservatory(body, ctx);
     if (hotspotId === "binary") return panelBinary(body, ctx);
     if (hotspotId === "portfolio") return panelPortfolio(body, ctx);
+    if (hotspotId === "hello") return panelContact(body, ctx);
     return null;
   },
 };
@@ -1186,6 +1219,32 @@ const jump = (label, note, onClick) =>
 
 const astronomyPapers = (profile) => profile.publications.filter((p) => p.glyph === "stars");
 const portfolioPapers = (profile) => profile.publications.filter((p) => p.glyph === "frontier");
+
+/* --- Contact: every way to reach me, from profile.socials in js/data.js. Opened by the rocket. --- */
+function panelContact(body, ctx) {
+  const { profile } = ctx;
+  body.append(
+    el(
+      "article",
+      { className: "vn-page" },
+      pageHead("Venus", profile.name, "Contact"),
+      el(
+        "nav",
+        { className: "vn-jumps vn-contacts", attrs: { "aria-label": "Contact links" } },
+        profile.socials.map((social) =>
+          el(
+            "a",
+            { className: "vn-jump", href: social.url, ...linkAttrs(social.url) },
+            el("span", { className: "vn-jump-label" }, social.label),
+            el("span", { className: "vn-jump-note" }, social.handle),
+            el("span", { className: "vn-jump-arrow", attrs: { "aria-hidden": "true" } }, "↗"),
+          ),
+        ),
+      ),
+    ),
+  );
+  return null;
+}
 
 /* --- Panel 1: the observatory (the two astronomy papers) ---------------------- */
 function panelObservatory(body, ctx) {
