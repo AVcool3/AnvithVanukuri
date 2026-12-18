@@ -4,11 +4,14 @@
    Every word on the site that is "about you" lives in this one object.
    Both versions of the site read from it:
      - the space version   (index.html  -> js/core.js + js/planets/*.js)
-     - the plain notebook  (classic.html -> script.js)
+     - the classic site    (classic.html -> script.js)
    so you only ever edit content here.
 
    `planets` on an experience says which planet(s) show it in the space version:
      "earth" = me + philosophy, "mars" = tech, "jupiter" = finance, "venus" = research.
+
+   WRITING RULE for this file: plain statements of fact, in your own voice.
+   No metaphors, no slogans, nothing here that isn't true of you.
    ========================================================================== */
 export const profile = {
   name: "Anvith Vanukuri",
@@ -21,18 +24,20 @@ export const profile = {
   statement:
     "Northwestern student interested in Eastern philosophy, markets, and technology.",
 
-  // "01 · Notes". Each string becomes a paragraph.
+  // "About". Each string becomes a paragraph. Shown on Earth ("About me") and
+  // at the top of the classic site.
   about: [
-    "I study Mathematical Methods in the Social Sciences and Computer Science at Northwestern. The through-line in what I do is measurement: I started out fitting orbits to double stars with Monte Carlo methods in a community-college physics lab, and I now spend most of my time sizing positions for a student fund, doing diligence on private companies, and building a tool that turns an investor's opinion into a number.",
-    "Away from the numbers, most of the questions I care about come from Hindu philosophy: what duty asks of you, why people suffer, and whether a good outcome can justify a bad act. I don't think karma alone explains suffering, and I side with Joseph Dowd that Krishna's hardest choices in the Mahabharata make sense once you read him as maximizing dharma.",
-    "Markets raise a similar question for me. When I pitch a stock, I look for the gap between the headline number and what's actually locked in.",
+    "I study Mathematical Methods in the Social Sciences and Computer Science at Northwestern. I'm particularly interested in quantitative research, portfolio construction, and financial technology.",
+    "Before Northwestern, I worked on orbital estimation for binary star systems using Bayesian methods. Outside of finance and technology, I'm interested in Hindu philosophy, especially questions about dharma, morality, and suffering.",
   ],
 
-  // The italic note that sits in the margin beside the paragraphs above.
-  marginNote:
-    "A rough rule I keep coming back to: the interesting part is rarely the model. It's deciding what to measure and how much to trust it.",
+  // The paragraph at the top of the Philosophy page (Earth) only.
+  philosophy: {
+    intro:
+      "Most of the philosophy I read is Hindu: questions about dharma, morality, and suffering. I don't think karma alone explains suffering, and I agree with Joseph Dowd's reading of Krishna's choices in the Mahabharata as maximizing dharma.",
+  },
 
-  // "02 · Shelf". One row per book: title, author, theme.
+  // "Reading". One row per book: title, author, theme.
   // `take` is an optional personal note ("" hides it). To show a one-line
   // description on a book, add `idea: "..."` to it; both versions pick it up.
   books: [
@@ -45,16 +50,16 @@ export const profile = {
     { title: "The Beginning of Infinity", by: "David Deutsch · 2011", theme: "knowledge", take: "" },
   ],
 
-  // "03 · Questions". Philosophy papers: the central question + your answer.
-  // `take` "" hides "my take"; `url` "" hides the link.
+  // "Philosophy". Each entry: the question the author asks, then your own view.
+  // `question` is the AUTHOR's question; `take` is YOUR view (a few sentences
+  // is fine; "" hides it). `url` "" hides the link.
   readings: [
     {
       title: "Maximizing Dharma: Krsna's Consequentialism in the Mahabharata",
       meta: "Joseph Dowd · 2011",
       question: "Can Krishna's apparently immoral actions be justified by maximizing dharma?",
-      take: "Yes. I agree with Dowd.",
+      take: "I agree with Dowd.",
       url: "https://philarchive.org/rec/DOWMDK",
-      tags: ["dharma", "consequentialism", "mahabharata"],
     },
     {
       title: "Is the Theory of Karman the Solution to the Problem of Evil?",
@@ -62,7 +67,6 @@ export const profile = {
       question: "Does karma actually reconcile divine goodness with suffering?",
       take: "No. Karma alone isn't enough to explain suffering.",
       url: "https://www.mdpi.com/2077-1444/12/10/862",
-      tags: ["karma", "problem of evil"],
     },
     {
       title: "The Origins of Evil in Hindu Mythology",
@@ -70,26 +74,28 @@ export const profile = {
       question: "Where does evil come from in Hindu myth, and why do the texts give so many different answers?",
       take: "",
       url: "",
-      tags: ["mythology", "problem of evil"],
     },
   ],
 
-  // "04 · Markets". Summarized from github.com/AVcool3/Writeups-Pitches.
-  // `thesis` is the line under the heading; each pitch is one row.
+  // "Markets". Summarized from github.com/AVcool3/Writeups-Pitches.
+  // `thesis` is the line at the top. `disclaimer` is the small print underneath.
+  // Each pitch: `tags` = [side, date]. side is "long", "short" or "writeup".
+  // `url` "" shows the pitch with no link.
   markets: {
-    thesis: "I look for the gap between the headline and what's actually locked in. Shorts: the headline is bigger than what's firm. Longs: companies that own the whole system their customers depend on.",
+    thesis: "A theme that recurs in my research: the gap between the headline and what's actually locked in.",
+    disclaimer: "Summaries of my own pitches and write-ups. Prices and figures are as of each pitch's date. These are not current recommendations or investment advice.",
     pitches: [
-      { title: "Anthropic's IPO isn't the neocloud windfall it looks like", description: "About $206B of Anthropic's compute commitments are with GPU clouds, but only about $6B is firm. The better trade is Anthropic itself.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/writeups/2026-11-27_Anthropic_IPO_Neocloud", tags: ["writeup", "nov 2026"] },
-      { title: "CoreWeave (CRWV)", description: "The largest neocloud, but it rents its data centers, depends on a few customers, and carries $47.5B of debt.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/pitches/2026-11_CRWV_CoreWeave", tags: ["short", "nov 2026"] },
-      { title: "Stellantis (STLA)", description: "North American demand is weaker than it looks. Shipments went to dealer lots and rental fleets, not retail buyers.", url: "https://github.com/AVcool3/Writeups-Pitches", tags: ["short", "nov 2026"] },
-      { title: "Credo Technology (CRDO)", description: "Hyperscalers buy uptime, not copper. Credo owns the whole link, so its ~90% share and 68% gross margin hold.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/pitches/2026-11-08_CRDO_Credo_Long", tags: ["long", "nov 2026"] },
-      { title: "Corteva (CTVA)", description: "Better farming conditions speed up revenue growth, and the seed / crop protection split shields seed from herbicide litigation.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/pitches/2026-09-20_CTVA_Corteva_Long", tags: ["long", "sep 2026"] },
-      { title: "Figma (FIG)", description: "Down ~80% on AI fears, but switching costs and its role as the system of design defend it.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/pitches/2026-08_FIG_Figma_Long", tags: ["long", "aug 2026"] },
+      { title: "Anthropic's IPO isn't the neocloud windfall it looks like", description: "Anthropic's S-1/A names about $206B of compute contracts with GPU clouds, but by my count only about $6B is firm, meaning non-cancelable. I argue the better trade is Anthropic itself rather than the neoclouds.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/writeups/2026-11-27_Anthropic_IPO_Neocloud", tags: ["writeup", "nov 2026"] },
+      { title: "CoreWeave (CRWV)", description: "A group pitch. CoreWeave is the largest neocloud, but it rents its data centers, Microsoft was 67% of its 2025 revenue, and it had $47.5B of debt at September 30, 2026.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/pitches/2026-11_CRWV_CoreWeave", tags: ["short", "nov 2026"] },
+      { title: "Stellantis (STLA)", description: "My read was that North American shipments went to dealer lots and rental fleets more than to retail buyers, which put me about €2.6bn below consensus on 2027 North American adjusted operating income. The position is mostly covered.", url: "", tags: ["short", "nov 2026"] },
+      { title: "Credo Technology (CRDO)", description: "Long at $136.50 with a 12-month target of $180 (November 8, 2026). Credo makes the active copper cables that connect GPUs in AI data centers. A failed link idles GPUs worth more than the cable, so buyers pay for reliability, and I expect Credo's roughly 90% share and 68% gross margin to hold at the next speed, 1.6T.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/pitches/2026-11-08_CRDO_Credo_Long", tags: ["long", "nov 2026"] },
+      { title: "Corteva (CTVA)", description: "Long at $80.53 with a $92.81 target (September 20, 2026), with the Materials Team of the Balyasny Student Investment Fund. Two parts: improved farming conditions should lift two-year revenue growth, and the split into Vylor (seed) and New Corteva (crop protection) separates the seed business from herbicide litigation.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/pitches/2026-09-20_CTVA_Corteva_Long", tags: ["long", "sep 2026"] },
+      { title: "Figma (FIG)", description: "At the time of the pitch the stock was down about 80% from its post-IPO peak on fears that AI would commoditize design tools. The case: workflow integration, collaboration, and switching costs protect the business, with AI credits and usage pricing as margin upside.", url: "https://github.com/AVcool3/Writeups-Pitches/tree/main/pitches/2026-08_FIG_Figma_Long", tags: ["long", "aug 2026"] },
     ],
   },
 
-  // Links. `hero: true` shows the link under the hero statement.
-  // Everything here also appears in the "11 · Hello" contact list.
+  // Links. `hero: true` shows the link under the hero statement on the classic site.
+  // Everything here also appears in the contact list of both versions.
   socials: [
     { label: "Email", handle: "AnvithV@u.northwestern.edu", url: "mailto:AnvithV@u.northwestern.edu", hero: true },
     { label: "LinkedIn", handle: "anvith-vanukuri", url: "https://www.linkedin.com/in/anvith-vanukuri/", hero: true },
@@ -97,33 +103,34 @@ export const profile = {
     { label: "Instagram", handle: "anvithv31", url: "https://www.instagram.com/anvithv31/", hero: false },
   ],
 
-  // "08 · Transcript". Listed most recent first. `note` is the one-line description,
-  // `tags` is the small mono line beneath it.
+  // "Coursework". Titles only. (An optional `note: "..."` on a course shows beside it.)
   courses: [
-    { title: "Data Structures and Algorithms", note: "Core data structures, algorithm design and analysis, and asymptotic complexity.", tags: ["algorithms", "complexity", "implementation"] },
-    { title: "AI Algorithms", note: "Search, planning, probabilistic reasoning, and learning algorithms behind modern AI systems.", tags: ["search", "probability", "learning"] },
-    { title: "Game Theory", note: "Strategic decision-making, incentives, competition, and applied economic reasoning.", tags: ["strategy", "markets", "incentives"] },
-    { title: "Decision-Making", note: "Frameworks for analyzing choices, uncertainty, and tradeoffs in social science contexts.", tags: ["analysis", "uncertainty", "judgment"] },
-    { title: "Microeconomics", note: "Consumer behavior, firm decisions, market structures, and economic modeling.", tags: ["economics", "modeling", "markets"] },
-    { title: "Linear Algebra", note: "Vector spaces, matrices, transformations, and foundations for quantitative modeling.", tags: ["matrices", "models", "computation"] },
-    { title: "Multivariable Calculus", note: "Optimization, derivatives, integrals, and mathematical tools for higher-dimensional systems.", tags: ["optimization", "calculus", "quantitative"] },
-    { title: "Spanish", note: "Conversational Spanish coursework supporting communication across cultures and teams.", tags: ["spanish", "communication", "culture"] },
+    { title: "Data Structures and Algorithms" },
+    { title: "AI Algorithms" },
+    { title: "Game Theory" },
+    { title: "Decision-Making" },
+    { title: "Microeconomics" },
+    { title: "Linear Algebra" },
+    { title: "Multivariable Calculus" },
   ],
 
-  // "06 · Ledger". Order here doesn't matter — the renderer sorts by `period`
+  // "Experience". Order here doesn't matter: the renderers sort by `period`
   // (newest first) by reading the first "Month YYYY" in the string.
-  // Set `upcoming: true` to show a small "upcoming" badge.
-  // `planets` = where the role appears in the space version (see the note at the top).
+  // - `upcoming: true` shows a small "upcoming" badge.
+  // - `planets` = where the role appears in the space version (see the top of this file).
+  // - `notesOn` (optional) = which bullets each planet shows, by position (0 = first).
+  //   Use it when a role is on two planets, so each shows only its own side.
+  //   The classic site always shows every bullet.
   experiences: [
     {
       role: "Incoming Quantitative Research Intern",
       organization: "Equi",
       planets: ["jupiter"],
-      location: "New York City, NY",
+      location: "New York, NY",
       period: "January 2027",
       upcoming: true,
       notes: [
-        "Research on portfolio optimization and risk management strategies for a multi-strategy hedge fund.",
+        "Expected to conduct research on portfolio optimization and risk management strategies for a multi-strategy hedge fund.",
       ],
     },
     {
@@ -133,22 +140,24 @@ export const profile = {
       location: "Chicago, IL",
       period: "August 2026 – September 2026",
       notes: [
-        "Core developer and researcher for a new Performance Securities Exchange backed by MEMX & tZERO.",
-        "Engineered market-order execution logic in Go and Java with price-time priority matching and partial fills, plus balance checks and notional limits that stop trades exceeding available funds or new-user exposure thresholds.",
-        "Implemented and tested LMSR and Avellaneda–Stoikov market-making models, tuning liquidity sensitivity and inventory-based quotes in simulations to see their effect on bid/ask spreads and P&L.",
+        "Developer and researcher on a new Performance Securities Exchange backed by MEMX and tZERO.",
+        "Built market-order execution logic in Go and Java: price-time priority matching and partial fills.",
+        "Added balance checks and notional order limits that stop trades exceeding available funds or new-user exposure thresholds.",
+        "Implemented and tested LMSR and Avellaneda–Stoikov options market-making models in trading simulations, tuning liquidity sensitivity and inventory-based quote adjustments to evaluate their effect on bid/ask spreads and P&L.",
       ],
+      notesOn: { mars: [0, 1, 2], jupiter: [0, 3] },
     },
     {
       role: "Materials Captain & Student Investment Fund Analyst",
-      organization: "Balyasny Asset Management",
+      organization: "Balyasny Student Investment Fund",
       planets: ["jupiter"],
       location: "Chicago, IL",
       period: "March 2026 – Present",
       notes: [
-        "Lead a team of 12 students valuing, pitching, and sizing materials positions for a $100k long/short student portfolio.",
-        "Trained for 40 weeks by BAM analysts on business research and long/short equity strategy.",
-        "Used satellite imagery and FireCrawl to build farmer TAM and income models for a long on Corteva (CTVA).",
-        "Pitched a capital structure trade on CoreWeave (CRWV): debt mispriced relative to option premiums inflated by neocloud demand, hedged with Nebius (NBIS) and prediction-market contracts.",
+        "Lead a team of 12 students that values, pitches, and sizes materials positions for a $100k long/short student portfolio.",
+        "Trained for 40 weeks by Balyasny Asset Management analysts on business research and long/short equity strategy.",
+        "Built farmer TAM and income models for a long on Corteva (CTVA), using satellite imagery and FireCrawl.",
+        "Pitched a capital structure trade on CoreWeave (CRWV): its debt looked mispriced relative to option premiums inflated by neocloud demand. Structured a hedge using Nebius (NBIS) and prediction-market contracts.",
       ],
     },
     {
@@ -158,8 +167,8 @@ export const profile = {
       location: "Rolling Meadows, IL",
       period: "May 2026 – July 2026",
       notes: [
-        "Engineered Python/Azure Data Lake pipelines for claims analytics across 10K+ documents and 259 acquisitions.",
-        "Architected a React/SharePoint M&A diligence console centralizing IT/HR workflows across 2,120 employees.",
+        "Built Python/Azure Data Lake pipelines for claims analytics across 10K+ documents and 259 acquisitions.",
+        "Built a React/SharePoint M&A diligence console that centralizes IT/HR workflows across 2,120 employees.",
         "Integrated ServiceNow and Teams APIs; evaluated Copilot retrieval, document indexing, and information extraction.",
       ],
     },
@@ -170,65 +179,78 @@ export const profile = {
       location: "Evanston, IL",
       period: "April 2026 – June 2026",
       notes: [
-        "Built a FastAPI/Git revision-history viewer with REST endpoints for commit metadata and code diffs, for inspecting PLC code changes.",
+        "Built a revision-history viewer for PLC code with FastAPI and Git: REST endpoints serve commit metadata and code diffs to an interactive interface.",
         "Built the company website and supported technical demos of manufacturing SaaS workflows, helping secure the company's first Fortune 500 client.",
       ],
     },
   ],
 
-  // "07 · Papers". Sorted newest first by `period`. `glyph` picks the small drawing
-  // on the right: "stars" or "frontier".
+  // "Research". Sorted newest first by `period`. `glyph` picks the small drawing
+  // on the classic site ("stars" or "frontier") and which Venus page shows it.
+  // `authors` is the author list as printed on the paper.
   publications: [
     {
       title: "Estimating Orbital Parameters for Visual Double Stars",
+      authors: "A. Vanukuri, T.S. Banks, E. Budding, M.D. Rhodes, M. Ersteniuk",
       venue: "Open European Journal on Variable Stars",
       period: "January 2025",
       description:
-        "Hamiltonian Monte Carlo and Bayesian optimization applied to nine visual double-star systems, with results validated against the Washington Double Star catalog.",
+        "Hamiltonian Monte Carlo applied to historical measurements of nine visual double stars, including Sirius and α Centauri, to estimate their orbital parameters. The estimates agree well with those adopted by the Washington Double Star catalog.",
       url: "assets/publications/estimating-orbital-parameters-visual-double-stars.pdf",
       linkLabel: "read the paper (pdf)",
-      tags: ["bayesian optimization", "hamiltonian monte carlo", "stan", "astronomy"],
+      tags: ["Hamiltonian Monte Carlo", "Bayesian optimization", "Stan"],
       glyph: "stars",
     },
     {
       title: "Speckle Interferometry of WDS 21555+1053, WDS 19594+3206, and WDS 20213+0250",
+      authors: "N. Bettwy, J. Yang, A. Vanukuri, P. Boyce",
       venue: "Boyce Astro Research Observatory",
       period: "2024",
       description:
-        "Measured separation angles and distances of three binary systems with speckle interferometry, then compared the observations against published orbital catalogs to evaluate orbit fit.",
+        "Measured the angular separation and position angle of three binary systems with speckle interferometry, then compared the measurements against the orbits published in the Sixth Orbital Catalog.",
       url: "assets/publications/speckle-interferometry-binary-stars.pdf",
       linkLabel: "read the paper (pdf)",
-      tags: ["speckle interferometry", "astrometry", "data analysis"],
+      tags: ["speckle interferometry", "astrometry"],
       glyph: "stars",
     },
     {
       title: "Modern Portfolio Theory as a Vector Calculus Framework",
-      venue: "MATH 285-3 project, Northwestern University",
+      authors: "Tae Kim, Anvith Vanukuri",
+      venue: "MATH 285-3 class project, Northwestern University",
       period: "May 2026",
       description:
-        "Mean-variance optimization built from first principles, portfolio utility connected to vector calculus, and risk aversion reverse-optimized from the Northwestern Investment Management Group's actual portfolio.",
+        "A class research project, not a published paper. It builds mean-variance optimization from first principles, uses scalar line integrals to compute average utility across two-asset allocations, and reverse-optimizes the risk aversion implied by the Northwestern Investment Management Group's portfolio.",
       url: "assets/publications/modern-portfolio-theory-vector-calculus.pdf",
       linkLabel: "read the project (pdf)",
-      tags: ["modern portfolio theory", "vector calculus", "mean-variance", "python"],
+      tags: ["mean-variance optimization", "vector calculus", "Python"],
       glyph: "frontier",
     },
   ],
 
-  // "09 · Margins". Two lines of slowly drifting text.
-  skills: ["Financial valuation", "Market research", "Data visualization", "FactSet", "Grata", "Tableau", "Figma", "Attio", "R", "STAN", "Python", "Microsoft Office", "Telugu", "Spanish (conversational)"],
-  activities: ["NUIBC Early Insights Program", "Data Science & Analytics", "LEND Evanston", "Intramural volleyball", "Phi Kappa Psi"],
+  // The short background paragraph above the astronomy papers (Venus).
+  research: {
+    astronomy:
+      "Both papers are from high school. For the first, I wrote the code that fits orbits to historical measurements of nine visual double stars using Hamiltonian Monte Carlo, and compared the estimates with the Washington Double Star catalog. For the second, three of us measured the angular separation and position angle of three binary systems using speckle interferometry on the Boyce Astro Research Observatory's telescope.",
+  },
 
-  // Tech stack (résumé "Additional" section). Used by Mars in the space version.
+  // "Skills & Activities" on the classic site; "Activities" on Earth.
+  skills: ["Financial valuation", "Market research", "Data visualization", "FactSet", "Grata", "Tableau", "Figma", "Attio", "Stan", "Microsoft Office"],
+  languages: ["Telugu", "Spanish (conversational)"], // spoken languages
+  activities: ["Northwestern Investment Management Group", "NUIBC Early Insights Program", "Data Science & Analytics", "LEND Evanston", "Intramural volleyball", "Phi Kappa Psi"],
+
+  // Tech stack (résumé "Additional" section). Shown on Mars and on the classic site.
   stack: {
     languages: ["Python", "Java", "JavaScript", "SQL", "R", "Racket", "Go", "VBA"],
     frameworks: ["React", "FastAPI", "Node.js", "Express", "scikit-learn"],
-    infrastructure: ["PostgreSQL", "Git", "AWS", "Azure", "Azure Data Lake", "WebSockets", "REST APIs", "CI/CD"],
+    infrastructure: ["PostgreSQL", "AWS", "Azure (incl. Data Lake)", "WebSockets", "REST APIs", "Git", "CI/CD"],
   },
 
-  // The featured build, in more detail than the Builds row below. Used by Mars.
+  // The featured project, in more detail than its row in `projects`. Shown on Mars.
+  // `facts`: "input", "model" and "output" fill the three boxes of the diagram;
+  // any other fact is listed underneath it.
   studiohone: {
     name: "StudioHone",
-    line: "Quantitative risk mitigation tool for retail investors",
+    line: "A portfolio optimization engine that translates investor views and risk preferences into constrained asset allocations and hedge recommendations.",
     url: "https://studiohone.com",
     paper: "assets/publications/modern-portfolio-theory-vector-calculus.pdf",
     notes: [
@@ -238,34 +260,44 @@ export const profile = {
     ],
     facts: [
       { label: "input", value: "risk tier + company views" },
+      { label: "model", value: "Black-Litterman + constrained mean-variance" },
       { label: "output", value: "position weights + reasoning" },
-      { label: "model", value: "mean-variance, equilibrium-anchored" },
-      { label: "money", value: "paper only" },
+      { label: "execution", value: "paper trading" },
     ],
   },
 
-  // "10 · Builds".
+  // "Projects". `repo` "" shows the project with no link.
   projects: [
     {
       title: "StudioHone",
-      description: "Personalized portfolio optimization: a risk tier, a set of views, and exact position weights with reasoning. Paper trading only.",
+      description: "Portfolio optimization: a risk tier and a set of company views go in, position weights with reasoning come out. Paper trading only.",
       repo: "https://studiohone.com",
       linkLabel: "visit site",
-      tags: ["black-litterman", "python", "alpaca paper api"],
+      tags: ["Black-Litterman", "Python", "Alpaca paper API"],
     },
     {
       title: "NewsTech startup MVP",
-      description: "An MVP built through ISBE Arch Startup Club and tested with three schools and 50+ potential clients.",
-      repo: "https://github.com/AVcool3",
-      linkLabel: "github",
-      tags: ["startup", "mvp", "market research"],
+      description: "An MVP built through the ISBE Arch Startup Club and tested with three schools and 50+ potential clients.",
+      repo: "",
+      linkLabel: "",
+      tags: ["startup", "MVP"],
     },
     {
       title: "This website",
-      description: "Hand-built with plain HTML, CSS, and JavaScript. The stars are a canvas; the orbit and frontier are SVG.",
+      description: "A 3D solar system in the browser, built with Three.js and plain HTML, CSS, and JavaScript, with no build step. Each planet is made of instanced cubes. There is also a classic scroll version.",
       repo: "https://github.com/AVcool3/AnvithVanukuri",
       linkLabel: "source",
-      tags: ["html", "css", "javascript"],
+      tags: ["Three.js", "JavaScript", "CSS"],
     },
   ],
 };
+
+/**
+ * The bullets of one experience that a given planet should show.
+ * If the role has no `notesOn` entry for that planet, every bullet is returned.
+ *   notesFor(role, "mars")  ->  ["Built ...", "Added ..."]
+ */
+export function notesFor(role, planet) {
+  const picks = role.notesOn?.[planet];
+  return picks ? picks.map((i) => role.notes[i]).filter(Boolean) : role.notes;
+}

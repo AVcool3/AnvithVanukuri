@@ -96,7 +96,6 @@ function renderHero() {
 function renderNotes() {
   const container = byId("about-text");
   profile.about.forEach((paragraph) => container.append(el("p", {}, paragraph)));
-  byId("margin-note-text").textContent = profile.marginNote;
 }
 
 /** 02 · Shelf: books, in the Transcript's two-column rows. */
@@ -143,8 +142,9 @@ function renderQuestions() {
           el("h3", {}, r.url ? el("a", { href: r.url, ...externalAttrs(r.url) }, r.title) : r.title),
           el("span", { className: "mono paper-meta" }, r.meta),
           el("p", {}, r.question),
-          r.take && el("p", {}, el("em", {}, `My take: ${r.take}`)),
-          el("ul", { className: "paper-tags" }, r.tags.map((t) => el("li", {}, t))),
+          // `question` above is the author's; `take` is my own view.
+          r.take && el("p", {}, el("em", {}, `My view: ${r.take}`)),
+          r.tags?.length > 0 && el("ul", { className: "paper-tags" }, r.tags.map((t) => el("li", {}, t))),
           r.url && el("a", { className: "paper-link", href: r.url, ...externalAttrs(r.url) }, "read it"),
         ),
         glyph,
@@ -156,6 +156,7 @@ function renderQuestions() {
 /** 04 · Markets: thesis line + pitch rows, in the Builds list's style. */
 function renderMarkets() {
   byId("market-thesis").textContent = profile.markets.thesis;
+  byId("market-disclaimer").textContent = profile.markets.disclaimer || "";
   const list = byId("pitch-list");
 
   profile.markets.pitches.forEach((pitch, i) => {
@@ -171,7 +172,8 @@ function renderMarkets() {
           el("p", {}, pitch.description),
           el("ul", { className: "build-tags" }, pitch.tags.map((t) => el("li", {}, t))),
         ),
-        el("a", { className: "build-link", href: pitch.url, ...externalAttrs(pitch.url) }, "read →"),
+        // A pitch with `url: ""` is listed without a link.
+        pitch.url && el("a", { className: "build-link", href: pitch.url, ...externalAttrs(pitch.url) }, "read →"),
       ),
     );
   });
@@ -264,6 +266,7 @@ function renderPapers() {
           {},
           el("h3", {}, el("a", { href: pub.url, ...externalAttrs(pub.url) }, pub.title)),
           el("span", { className: "mono paper-meta" }, `${pub.venue} · ${pub.period}`),
+          pub.authors && el("p", {}, el("em", {}, pub.authors)),
           el("p", {}, pub.description),
           el("ul", { className: "paper-tags" }, pub.tags.map((t) => el("li", {}, t))),
           pub.url && el("a", { className: "paper-link", href: pub.url, ...externalAttrs(pub.url) }, pub.linkLabel || "read"),
@@ -290,7 +293,8 @@ function renderTranscript() {
         { className: "transcript-row" },
         el("span", { className: "mono transcript-num" }, pad2(i + 1)),
         el("dt", {}, course.title),
-        el("dd", {}, course.note, el("small", {}, course.tags.join(" · "))),
+        // `note` and `tags` are optional on a course (see js/data.js).
+        el("dd", {}, course.note, course.tags?.length > 0 && el("small", {}, course.tags.join(" · "))),
       ),
     );
   });
@@ -303,19 +307,34 @@ function renderTranscript() {
  */
 function renderMargins() {
   const container = byId("marquee-list");
+  const stack = profile.stack || {};
   const groups = [
+    { label: "code", items: [...(stack.languages || []), ...(stack.frameworks || []), ...(stack.infrastructure || [])] },
     { label: "tools", items: profile.skills },
-    { label: "involvement", items: profile.activities },
-  ];
+    { label: "languages", items: profile.languages || [] },
+    { label: "activities", items: profile.activities },
+  ].filter((group) => group.items.length);
 
   groups.forEach((group) => {
-    const row = () => el("ul", { className: "marquee-row" }, group.items.map((t) => el("li", {}, t)));
+    // A list of three or fewer items (spoken languages) just sits still:
+    // scrolling two words past like a ticker looks silly.
+    const still = group.items.length <= 3;
+    // A longer list scrolls. It is repeated if needed so the line loops without a gap.
+    const repeats = still ? 1 : Math.max(1, Math.ceil(8 / group.items.length));
+    // `hidden` = a copy that only exists for the animation. Screen readers skip it,
+    // so each item is read once.
+    const row = (hidden) =>
+      el(
+        "ul",
+        { className: "marquee-row", ...(hidden ? { "aria-hidden": "true" } : {}) },
+        Array.from({ length: repeats }).flatMap((_, copy) => group.items.map((t) => el("li", copy > 0 && !hidden ? { "aria-hidden": "true" } : {}, t))),
+      );
     container.append(
       el(
         "div",
-        { className: "marquee", style: `--marquee-duration:${Math.max(40, group.items.length * 6)}s` },
+        { className: still ? "marquee marquee--still" : "marquee", style: `--marquee-duration:${Math.max(40, group.items.length * repeats * 6)}s` },
         el("span", { className: "mono marquee-label" }, group.label),
-        el("div", { className: "marquee-track" }, row(), row()),
+        el("div", { className: "marquee-track" }, row(false), !still && row(true)),
       ),
     );
   });
@@ -338,7 +357,8 @@ function renderBuilds() {
           el("p", {}, project.description),
           el("ul", { className: "build-tags" }, project.tags.map((t) => el("li", {}, t))),
         ),
-        el("a", { className: "build-link", href: project.repo, ...externalAttrs(project.repo) }, `${project.linkLabel || "view"} →`),
+        // A project with `repo: ""` is listed without a link.
+        project.repo && el("a", { className: "build-link", href: project.repo, ...externalAttrs(project.repo) }, `${project.linkLabel || "view"} →`),
       ),
     );
   });

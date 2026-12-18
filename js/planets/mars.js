@@ -33,6 +33,7 @@
      7. PANELS          the mission-control consoles (HTML for each marker)
    ========================================================================== */
 import * as THREE from "three";
+import { notesFor } from "../data.js"; // which bullets of a role this planet shows
 import { voxelSphere, voxelMaterial, placeOnSurface, latLon, atmosphere, glowSprite, makeNoise, mulberry32, el, linkAttrs, ease } from "../kit.js";
 
 /* ==========================================================================
@@ -872,8 +873,8 @@ export default {
   name: "Mars",
   role: "tech",
   title: "Mars",
-  kicker: "fourth planet · tech",
-  tagline: "Where things get built: engineering work, the stack, and StudioHone.",
+  kicker: "technology",
+  tagline: "Engineering work, StudioHone, and the tools I use.",
   fonts: "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Martian+Mono:wght@300;400;500;600&display=swap",
   radius: RADIUS,
   tilt: 25, // Mars really is tilted 25 degrees
@@ -1265,7 +1266,7 @@ export default {
       },
       {
         id: "fieldwork",
-        label: "Field work",
+        label: "Experience",
         anchor: roverAnchor,
         object: roverHit,
         focusAngle: 50,
@@ -1287,7 +1288,7 @@ export default {
       },
       {
         id: "builds",
-        label: "Builds",
+        label: "Projects",
         anchor: anchorOver(padSite, 3.35),
         object: hitBox(padSite, 2.2, 3.0, 2.2, 1.5),
         focusAngle: 58,
@@ -1380,12 +1381,12 @@ export default {
    All facts come from ctx.profile. Class names start with "mc-" (mission control).
    ========================================================================== */
 
-// The four consoles, in tab order. `unit` and `boot` are outpost flavor text.
+// The four pages, in tab order. `tab` is the name shown on the tab.
 const CONSOLES = [
-  { id: "studiohone", tab: "StudioHone", unit: "HAB-01 · LAB", boot: "hab-01 link ok · loading featured build" },
-  { id: "fieldwork", tab: "Field work", unit: "ROVER-1 · FIELD LOG", boot: "rover-1 parked · reading field logs" },
-  { id: "stack", tab: "Stack", unit: "COMMS · MANIFEST", boot: "dish locked · receiving equipment manifest" },
-  { id: "builds", tab: "Builds", unit: "PAD-A · LAUNCH BAY", boot: "pad-a engine test · listing builds" },
+  { id: "studiohone", tab: "StudioHone" },
+  { id: "fieldwork", tab: "Experience" },
+  { id: "stack", tab: "Stack" },
+  { id: "builds", tab: "Projects" },
 ];
 
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
@@ -1420,7 +1421,6 @@ function marsTime() {
 
 function renderConsole(id, body, ctx) {
   const { profile } = ctx;
-  const info = CONSOLES.find((c) => c.id === id) || CONSOLES[0];
   const stoppers = []; // functions that stop timers when the panel closes
   let order = 0;
   /** Mark a block so it fades in after the ones before it (the "boot" reveal). */
@@ -1439,7 +1439,7 @@ function renderConsole(id, body, ctx) {
 
   const tabs = el(
     "nav",
-    { className: "mc-tabs", attrs: { "aria-label": "Outpost consoles" } },
+    { className: "mc-tabs", attrs: { "aria-label": "Mars pages" } },
     CONSOLES.map((c, i) =>
       el("button", { type: "button", className: "mc-tab", attrs: c.id === id ? { "aria-current": "page" } : {}, onclick: () => ctx.openHotspot(c.id) }, el("span", { className: "mc-tab-n", attrs: { "aria-hidden": "true" } }, pad2(i + 1)), c.tab),
     ),
@@ -1447,24 +1447,11 @@ function renderConsole(id, body, ctx) {
   const top = el(
     "header",
     { className: "mc-top" },
-    el("div", { className: "mc-bar" }, el("span", { className: "mc-lights", attrs: { "aria-hidden": "true" } }, el("i"), el("i"), el("i")), el("span", { className: "mc-unit" }, info.unit), clock),
+    el("div", { className: "mc-bar" }, el("span", { className: "mc-lights", attrs: { "aria-hidden": "true" } }, el("i"), el("i"), el("i")), el("span", { className: "mc-unit" }, "Mars · Technology"), clock),
     tabs,
   );
 
-  /* --- the typed "boot" line (decoration, hidden from screen readers) --- */
-  const bootText = el("span", {});
-  const boot = el("p", { className: "mc-boot", attrs: { "aria-hidden": "true" } }, "> ", bootText, el("i", { className: "mc-caret" }));
-  if (ctx.reducedMotion) bootText.textContent = info.boot;
-  else {
-    let shown = 0;
-    const typer = setInterval(() => {
-      bootText.textContent = info.boot.slice(0, ++shown);
-      if (shown >= info.boot.length) clearInterval(typer);
-    }, 22);
-    stoppers.push(() => clearInterval(typer));
-  }
-
-  const main = el("div", { className: "mc-main" }, boot);
+  const main = el("div", { className: "mc-main" });
   const add = (...nodes) => nodes.forEach((node) => node && main.append(reveal(node)));
 
   /* --------------------------------------------------------------------
@@ -1474,7 +1461,7 @@ function renderConsole(id, body, ctx) {
     const hone = profile.studiohone;
     const paper = profile.publications.find((p) => p.url === hone.paper);
     add(
-      el("p", { className: "mc-eyebrow" }, "Featured build"),
+      el("p", { className: "mc-eyebrow" }, "Featured project"),
       el("h2", { className: "mc-title" }, hone.name),
       el("p", { className: "mc-lede" }, hone.line),
       el(
@@ -1493,16 +1480,16 @@ function renderConsole(id, body, ctx) {
       el(
         "section",
         { className: "mc-sec" },
-        heading("01", "Signal path"),
+        heading("01", "How it works"),
         el(
           "ol",
           { className: "mc-flow" },
           stages.map((f) => el("li", { className: `mc-node mc-node--${f.label}` }, el("span", { className: "mc-node-k" }, f.label), el("span", { className: "mc-node-v" }, f.value))),
         ),
         flags.length > 0 && el("dl", { className: "mc-flags" }, flags.map((f) => el("div", { className: "mc-flag" }, el("dt", {}, f.label), el("dd", {}, f.value)))),
-        paper && el("p", { className: "mc-note" }, el("span", { className: "mc-note-k" }, "Paper"), el("a", { href: hone.paper, target: "_blank", rel: "noopener" }, paper.title), el("span", { className: "mc-note-meta" }, paper.venue)),
+        paper && el("p", { className: "mc-note" }, el("span", { className: "mc-note-k" }, "Related research"), el("a", { href: hone.paper, target: "_blank", rel: "noopener" }, paper.title), el("span", { className: "mc-note-meta" }, paper.venue)),
       ),
-      el("section", { className: "mc-sec" }, heading("02", "Subsystems", `${pad2(hone.notes.length)} entries`), el("ol", { className: "mc-list" }, hone.notes.map((note, i) => el("li", {}, el("span", { className: "mc-list-n", attrs: { "aria-hidden": "true" } }, pad2(i + 1)), el("p", {}, readout(note)))))),
+      el("section", { className: "mc-sec" }, heading("02", "What I built"), el("ol", { className: "mc-list" }, hone.notes.map((note, i) => el("li", {}, el("span", { className: "mc-list-n", attrs: { "aria-hidden": "true" } }, pad2(i + 1)), el("p", {}, readout(note)))))),
     );
   }
 
@@ -1511,8 +1498,8 @@ function renderConsole(id, body, ctx) {
      -------------------------------------------------------------------- */
   if (id === "fieldwork") {
     const roles = profile.experiences.filter((x) => (x.planets || []).includes("mars")).sort((a, b) => periodKey(b.period) - periodKey(a.period));
-    const others = { jupiter: "Jupiter · finance", earth: "Earth", venus: "Venus · research" };
-    add(el("p", { className: "mc-eyebrow" }, "Mission logs"), el("h2", { className: "mc-title" }, "Field work"), el("p", { className: "mc-lede" }, `${roles.length} roles, newest first.`));
+    const others = { jupiter: "finance (Jupiter)", earth: "Earth", venus: "research (Venus)" };
+    add(el("h2", { className: "mc-title" }, "Experience"));
     const logs = el("ol", { className: "mc-logs" });
     roles.forEach((role, i) => {
       const elsewhere = (role.planets || []).filter((p) => p !== "mars" && others[p]);
@@ -1524,14 +1511,13 @@ function renderConsole(id, body, ctx) {
             el(
               "p",
               { className: "mc-log-meta" },
-              el("span", { className: "mc-log-id" }, `Log ${pad2(roles.length - i)}`),
               el("span", { className: "mc-log-when" }, role.period),
               role.upcoming && el("span", { className: "mc-log-flag" }, "upcoming"),
             ),
             el("h3", { className: "mc-log-org" }, role.organization),
             el("p", { className: "mc-log-role" }, role.role, el("span", { className: "mc-log-where" }, role.location)),
-            el("ul", { className: "mc-lines" }, role.notes.map((note) => el("li", {}, readout(note)))),
-            elsewhere.map((p) => el("p", { className: "mc-xref" }, el("button", { type: "button", className: "mc-jump", onclick: () => ctx.travelTo(p) }, `also filed on ${others[p]} →`))),
+            el("ul", { className: "mc-lines" }, notesFor(role, "mars").map((note) => el("li", {}, readout(note)))),
+            elsewhere.map((p) => el("p", { className: "mc-xref" }, el("button", { type: "button", className: "mc-jump", onclick: () => ctx.travelTo(p) }, `The ${others[p]} side of this role →`))),
           ),
         ),
       );
@@ -1552,7 +1538,7 @@ function renderConsole(id, body, ctx) {
       ...profile.projects.filter((p) => p.title !== profile.studiohone.name).map((p) => [p.title, [p.description, ...(p.tags || [])].join(" "), "builds"]),
     ];
     // How to look for each item. Most are matched as a whole word; a few need a looser pattern.
-    const special = { "REST APIs": /\bREST\b/, WebSockets: /websocket/i, "CI/CD": /\bCI\b/ };
+    const special = { "REST APIs": /\bREST\b/, WebSockets: /websocket/i, "CI/CD": /\bCI\b/, "Azure (incl. Data Lake)": /\bAzure\b/ };
     const finder = (name) => {
       if (special[name]) return special[name];
       const escaped = name.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
@@ -1561,18 +1547,17 @@ function renderConsole(id, body, ctx) {
     const groups = [
       { key: "languages", code: "L", title: "Languages" },
       { key: "frameworks", code: "F", title: "Frameworks" },
-      { key: "infrastructure", code: "I", title: "Infrastructure" },
+      { key: "infrastructure", code: "I", title: "Infrastructure & tools" },
     ].filter((g) => (profile.stack[g.key] || []).length);
-    const total = groups.reduce((n, g) => n + profile.stack[g.key].length, 0);
 
-    add(el("p", { className: "mc-eyebrow" }, "Equipment manifest"), el("h2", { className: "mc-title" }, "Stack"), el("p", { className: "mc-lede" }, `${total} items in the kit. A tag beside an item means that log or build mentions it.`));
+    add(el("h2", { className: "mc-title" }, "Stack"), el("p", { className: "mc-lede" }, "A tag beside a tool links to the work where I used it."));
     groups.forEach((g) => {
       const items = profile.stack[g.key];
       add(
         el(
           "section",
           { className: "mc-sec" },
-          heading(g.code, g.title, `${pad2(items.length)} items`),
+          heading(g.code, g.title),
           el(
             "ul",
             { className: "mc-manifest" },
@@ -1596,7 +1581,7 @@ function renderConsole(id, body, ctx) {
      Builds: projects on the launch pad.
      -------------------------------------------------------------------- */
   if (id === "builds") {
-    add(el("p", { className: "mc-eyebrow" }, "On the pad"), el("h2", { className: "mc-title" }, "Builds"), el("p", { className: "mc-lede" }, `${profile.projects.length} projects, each with a link to the real thing.`));
+    add(el("h2", { className: "mc-title" }, "Projects"));
     const list = el("ol", { className: "mc-builds" });
     profile.projects.forEach((project, i) => {
       list.append(
@@ -1612,7 +1597,7 @@ function renderConsole(id, body, ctx) {
               "p",
               { className: "mc-actions" },
               project.repo && el("a", { className: "mc-btn mc-btn--main", href: project.repo, ...linkAttrs(project.repo) }, project.linkLabel || "open", el("span", { attrs: { "aria-hidden": "true" } }, " ↗")),
-              project.title === profile.studiohone.name && jump("studiohone", "open its console →"),
+              project.title === profile.studiohone.name && jump("studiohone", "more on StudioHone →"),
             ),
           ),
         ),
@@ -1620,21 +1605,6 @@ function renderConsole(id, body, ctx) {
     });
     main.append(list);
   }
-
-  /* --- footer: true facts about Mars, as an environment readout --- */
-  main.append(
-    reveal(
-      el(
-        "footer",
-        { className: "mc-foot" },
-        el("span", { className: "mc-foot-k" }, "Outside"),
-        el("span", {}, "−63 °C on average"),
-        el("span", {}, "air pressure 6 mbar"),
-        el("span", {}, "0.38 g"),
-        el("span", {}, "1 sol = 24 h 39 m"),
-      ),
-    ),
-  );
 
   body.append(el("article", { className: "mc", dataset: { console: id } }, top, main));
   return () => stoppers.forEach((stop) => stop());

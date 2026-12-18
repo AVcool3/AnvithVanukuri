@@ -1399,9 +1399,6 @@ const LEAF_SVG = `<svg viewBox="0 0 64 100" aria-hidden="true" focusable="false"
 const STAMP_SVG = `<svg viewBox="0 0 48 60" aria-hidden="true" focusable="false"><path class="stamp-sea" d="M0 50c6-4 10 4 16 0s10 4 16 0 10 4 16 0v10H0Z"/><path class="stamp-tower" d="M19 50l2.5-28h5L29 50Z"/><path class="stamp-band" d="M20.2 36h7.6l.5 6h-8.6Z"/><path class="stamp-lamp" d="M20 16h8v6h-8Z"/><path class="stamp-roof" d="M19 16l5-6 5 6Z"/><path class="stamp-beam" d="M28 18l18-6v10ZM20 18L2 12v10Z"/></svg>`;
 
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
-const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-const countWord = (n) => WORDS[n] || String(n);
-const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const tagList = (tags, className) => (tags && tags.length ? el("ul", { className }, tags.map((tag) => el("li", {}, tag))) : null);
 const leafMark = (className) => el("span", { className, html: LEAF_SVG, attrs: { "aria-hidden": "true" } });
 
@@ -1409,7 +1406,7 @@ const leafMark = (className) => el("span", { className, html: LEAF_SVG, attrs: {
    Laid out the way the Gita describes the ashvattha: roots above (the questions),
    leaves below (the books), strung on one cord like a palm-leaf manuscript.      */
 function philosophyPanel(body, ctx) {
-  const { books, readings, about } = ctx.profile;
+  const { books, readings, philosophy } = ctx.profile;
 
   // While this panel is open the camera frames the middle of the tree.
   stage.treeAnchor?.position.copy(stage.treeAnchorFocus);
@@ -1418,7 +1415,8 @@ function philosophyPanel(body, ctx) {
     el("li", { className: "lb-question" },
       el("span", { className: "lb-question-no", attrs: { "aria-hidden": "true" } }, ROMAN[i] || String(i + 1)),
       el("h4", { className: "lb-question-text" }, reading.question),
-      reading.take && el("p", { className: "lb-answer" }, el("span", { className: "lb-answer-label" }, "my answer"), el("span", { className: "lb-answer-text" }, reading.take)),
+      // The question above is the author's. This line is Anvith's own view (data: `take`).
+      reading.take && el("p", { className: "lb-answer" }, el("span", { className: "lb-answer-label" }, "my view"), el("span", { className: "lb-answer-text" }, reading.take)),
       el("p", { className: "lb-source" },
         el("cite", {}, reading.title),
         el("span", { className: "lb-source-meta" }, reading.meta),
@@ -1454,7 +1452,6 @@ function philosophyPanel(body, ctx) {
         leafMark("lb-ornament"),
         el("p", { className: "lb-kicker" }, "Earth"),
         el("h2", { className: "lb-title" }, "Philosophy"),
-        el("p", { className: "lb-sub" }, `${capital(countWord(readings.length))} questions at the root, ${countWord(books.length)} books in the leaves.`),
       ),
 
       // The verse the tree comes from. A fact about the text, not a quote from Anvith.
@@ -1464,16 +1461,15 @@ function philosophyPanel(body, ctx) {
         el("figcaption", {}, "Bhagavad Gita 15.1 · the ashvattha is the sacred fig"),
       ),
 
-      el("p", { className: "lb-lede" }, about[1]),
+      philosophy?.intro && el("p", { className: "lb-lede" }, philosophy.intro),
 
       el("section", { className: "lb-section lb-roots" },
-        el("h3", { className: "lb-heading" }, el("span", {}, "The roots"), el("small", {}, `${countWord(readings.length)} questions`)),
+        el("h3", { className: "lb-heading" }, el("span", {}, "Questions")),
         el("ol", { className: "lb-questions" }, questions),
       ),
 
       el("section", { className: "lb-section lb-leaves" },
-        el("h3", { className: "lb-heading" }, el("span", {}, "The leaves"), el("small", {}, `${countWord(books.length)} books`)),
-        el("p", { className: "lb-note" }, "Each lantern on the tree is one of these. Rest on a book and its lantern brightens."),
+        el("h3", { className: "lb-heading" }, el("span", {}, "Books")),
         leavesList,
       ),
 
@@ -1527,9 +1523,9 @@ function aboutPanel(body, ctx) {
   const roles = p.experiences.filter((x) => (x.planets || []).includes("earth"));
   // The three other planets, one line each. (What lives where is decided in js/data.js.)
   const elsewhere = [
-    { id: "mars", name: "Mars", line: "tech: the things I've built" },
-    { id: "jupiter", name: "Jupiter", line: "finance: funds, pitches and quant research" },
-    { id: "venus", name: "Venus", line: "research: the papers" },
+    { id: "mars", name: "Mars", line: "technology" },
+    { id: "jupiter", name: "Jupiter", line: "finance" },
+    { id: "venus", name: "Venus", line: "research" },
   ];
 
   body.append(
@@ -1542,12 +1538,11 @@ function aboutPanel(body, ctx) {
 
       el("div", { className: "fn-letter" },
         p.about.map((text, i) => el("p", { className: i === 0 ? "fn-para fn-para--first" : "fn-para" }, text)),
-        p.marginNote && el("aside", { className: "fn-margin" }, leafMark("fn-margin-leaf"), el("p", {}, p.marginNote)),
       ),
 
       roles.length > 0 &&
         el("section", { className: "fn-section" },
-          el("h3", { className: "fn-heading" }, "On Earth"),
+          el("h3", { className: "fn-heading" }, "Experience"),
           roles.map((role) =>
             el("div", { className: "fn-role" },
               el("p", { className: "fn-role-when" }, role.period),
@@ -1559,9 +1554,16 @@ function aboutPanel(body, ctx) {
         ),
 
       el("section", { className: "fn-section" },
-        el("h3", { className: "fn-heading" }, "Also around"),
+        el("h3", { className: "fn-heading" }, "Activities"),
         el("ul", { className: "fn-stamps" }, p.activities.map((activity) => el("li", {}, activity))),
       ),
+
+      // Spoken languages (data: profile.languages). Same stamp style as Activities.
+      p.languages?.length > 0 &&
+        el("section", { className: "fn-section" },
+          el("h3", { className: "fn-heading" }, "Languages"),
+          el("ul", { className: "fn-stamps" }, p.languages.map((language) => el("li", {}, language))),
+        ),
 
       el("section", { className: "fn-section" },
         el("h3", { className: "fn-heading" }, "Coursework"),
@@ -1569,15 +1571,14 @@ function aboutPanel(body, ctx) {
           p.courses.map((course) =>
             el("li", { className: "fn-course" },
               el("h4", {}, course.title),
-              el("p", {}, course.note),
-              tagList(course.tags, "fn-tags"),
+              course.note && el("p", {}, course.note), // optional: add `note` to a course in js/data.js
             ),
           ),
         ),
       ),
 
       el("section", { className: "fn-section fn-elsewhere" },
-        el("h3", { className: "fn-heading" }, "Elsewhere in the system"),
+        el("h3", { className: "fn-heading" }, "More"),
         el("div", { className: "fn-signs" },
           elsewhere.map((place) =>
             el("button", { type: "button", className: "fn-sign", dataset: { to: place.id }, onclick: () => ctx.travelTo(place.id) },
@@ -1608,7 +1609,6 @@ function helloPanel(body, ctx) {
       el("div", { className: "pc-card" },
         el("div", { className: "pc-stamp", html: STAMP_SVG, attrs: { "aria-hidden": "true" } }),
         el("div", { className: "pc-postmark", attrs: { "aria-hidden": "true" } }, el("span", {}, "Earth"), el("span", {}, "third from the sun")),
-        el("p", { className: "pc-to" }, "to:"),
         el("p", { className: "pc-name" }, p.name),
         el("ul", { className: "pc-lines" },
           p.socials.map((social) =>
@@ -1622,7 +1622,7 @@ function helloPanel(body, ctx) {
           ),
         ),
       ),
-      el("p", { className: "pc-plain" }, "Prefer paper? ", el("a", { href: plainHref }, "Read the plain version"), " of this site."),
+      el("p", { className: "pc-plain" }, "There is also a ", el("a", { href: plainHref }, "classic version"), " of this site."),
     ),
   );
   return null;

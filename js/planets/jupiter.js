@@ -10,7 +10,7 @@
      Io                  -> Equi (upcoming)                       (#/jupiter/io)
      Europa              -> InPlay Global                         (#/jupiter/europa)
      Ganymede            -> Balyasny Asset Management             (#/jupiter/ganymede)
-     Callisto            -> the Modern Portfolio Theory paper     (#/jupiter/callisto)
+     Callisto            -> scenery only (the portfolio project is on Venus)
 
    All the words about you come from `profile` in js/data.js. Nothing in this
    file states a fact about you; it only arranges what is in the data.
@@ -43,6 +43,7 @@
      Where a moon poses when opened ..... `show` in MOONS (section 8)
    ========================================================================== */
 import * as THREE from "three";
+import { notesFor } from "../data.js"; // which bullets of a role this planet shows
 import { voxelSphere, voxelMaterial, atmosphere, glowSprite, makeNoise, mulberry32, latLon, el, linkAttrs, SUN_DIR } from "../kit.js";
 
 /* ==========================================================================
@@ -644,8 +645,8 @@ export default {
   name: "Jupiter",
   role: "finance",
   title: "Jupiter",
-  kicker: "the giant · markets",
-  tagline: "Where my markets work lives. The thesis is in the storm; the rest is in orbit.",
+  kicker: "finance",
+  tagline: "Investment research, equity pitches, and quantitative research.",
   fonts: "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,700;1,6..96,400;1,6..96,500&display=swap",
   radius: 20,
   tilt: TILT,
@@ -832,12 +833,11 @@ export default {
       io: { label: "Equi", hint: "upcoming" },
       europa: { label: "InPlay Global" },
       ganymede: { label: "Balyasny" },
-      callisto: { label: "Portfolio paper" },
     };
     const hotspots = [
       {
         id: "thesis",
-        label: "Thesis + pitches",
+        label: "Pitches",
         anchor: spotAnchor,
         object: spotTarget,
         kind: "surface",
@@ -846,7 +846,8 @@ export default {
         zoom: 0.56,
         occludeRadius: giant * 0.97,
       },
-      ...moons.map((moon) => ({
+      // Only moons that hold something get a marker (Callisto is scenery).
+      ...moons.filter((moon) => moonLabels[moon.def.id]).map((moon) => ({
         id: moon.def.id,
         label: moonLabels[moon.def.id].label,
         hint: moonLabels[moon.def.id].hint,
@@ -1093,7 +1094,6 @@ export default {
   // Called by js/core.js when a marker is opened. See section 10.
   renderPanel(id, body, ctx) {
     if (id === "thesis") return renderThesis(body, ctx);
-    if (id === "callisto") return renderPaper(body, ctx);
     return renderDesk(id, body, ctx);
   },
 };
@@ -1113,8 +1113,7 @@ export default {
 const MOON_NOTES = {
   io: { organization: "Equi" },
   europa: { organization: "InPlay Global" },
-  ganymede: { organization: "Balyasny Asset Management" },
-  callisto: {}, // the portfolio-theory paper (see renderPaper)
+  ganymede: { organization: "Balyasny Student Investment Fund" },
 };
 
 // How each kind of pitch is marked. Long and short differ by glyph and label, not only by color.
@@ -1141,9 +1140,8 @@ function masthead(left, title, right) {
 /** "Elsewhere on Jupiter": a row of buttons to the other markers, so nobody has to chase a moon. Named by what is inside. */
 function contents(currentId, ctx) {
   const items = [
-    { id: "thesis", name: "Thesis + pitches" },
+    { id: "thesis", name: "Pitches" },
     ...["io", "europa", "ganymede"].map((id) => ({ id, name: MOON_NOTES[id].organization })),
-    { id: "callisto", name: "Portfolio paper" },
   ];
   return el(
     "nav",
@@ -1252,10 +1250,11 @@ function renderThesis(body, ctx) {
       el(
         "div",
         { className: "jv-row-body" },
-        el("h4", { className: "jv-row-title" }, el("a", { href: pitch.url, ...linkAttrs(pitch.url) }, name), ticker && el("span", { className: "jv-ticker" }, ticker)),
+        el("h4", { className: "jv-row-title" }, pitch.url ? el("a", { href: pitch.url, ...linkAttrs(pitch.url) }, name) : name, ticker && el("span", { className: "jv-ticker" }, ticker)),
         el("p", { className: "jv-row-text" }, pitch.description),
         scale,
-        el("a", { className: "jv-row-link", href: pitch.url, ...linkAttrs(pitch.url), attrs: { "aria-label": `Read: ${pitch.title}` } }, key === "writeup" ? "Read the write-up" : "Read the pitch", el("span", { attrs: { "aria-hidden": "true" } }, " ↗")),
+        // A pitch with `url: ""` in js/data.js is listed without a link.
+        pitch.url && el("a", { className: "jv-row-link", href: pitch.url, ...linkAttrs(pitch.url), attrs: { "aria-label": `Read: ${pitch.title}` } }, key === "writeup" ? "Read the write-up" : "Read the pitch", el("span", { attrs: { "aria-hidden": "true" } }, " ↗")),
       ),
       el("div", { className: "jv-row-filed" }, el("span", { className: "jv-row-no" }, String(i + 1).padStart(2, "0")), el("span", {}, filed)),
     );
@@ -1268,9 +1267,9 @@ function renderThesis(body, ctx) {
     el(
       "article",
       { className: "jv jv-thesis" },
-      masthead("Jupiter", "Markets", "Thesis + pitches"),
+      masthead("Jupiter", "Markets", "Pitches + write-ups"),
       tape,
-      el("p", { className: "jv-label" }, "Thesis"),
+      el("p", { className: "jv-label" }, "A recurring theme"),
       el("p", { className: "jv-lead" }, emphasize(lead, [["the headline", "jv-mark-headline"], ["what's actually locked in", "jv-mark-firm"]])),
       gap,
       sides.length
@@ -1294,7 +1293,7 @@ function renderThesis(body, ctx) {
         el(
           "header",
           { className: "jv-blotter-head" },
-          el("h3", {}, "The blotter"),
+          el("h3", {}, "Pitches and write-ups"),
           el(
             "p",
             { className: "jv-tally" },
@@ -1307,9 +1306,11 @@ function renderThesis(body, ctx) {
       el(
         "p",
         { className: "jv-fine" },
-        "Summaries of my own pitches and write-ups. Opinions, not investment advice.",
+        profile.markets.disclaimer,
         folder ? [" ", el("a", { href: folder, ...linkAttrs(folder) }, "The full folder is on GitHub", el("span", { attrs: { "aria-hidden": "true" } }, " ↗"))] : null,
       ),
+      // The portfolio-theory project is a research entry, so it lives on Venus. This is just the link.
+      el("button", { type: "button", className: "jv-jump", onclick: () => ctx.travelTo("venus").then(() => ctx.openHotspot("portfolio")) }, el("span", {}, "Related research: the portfolio theory project, on Venus"), el("span", { attrs: { "aria-hidden": "true" } }, "→")),
       contents("thesis", ctx),
     ),
   );
@@ -1336,9 +1337,9 @@ function renderDesk(id, body, ctx) {
       // Dateline, the way a wire story opens: PLACE — DATE.
       el("p", { className: "jv-dateline" }, el("span", {}, job.location), el("span", { className: "jv-dash", attrs: { "aria-hidden": "true" } }, "—"), el("span", {}, job.period), job.upcoming && el("span", { className: "jv-stamp" }, "Upcoming")),
       el("h3", { className: "jv-role" }, job.role),
-      el("ol", { className: "jv-notes" }, job.notes.map((note) => el("li", {}, note))),
+      el("ol", { className: "jv-notes" }, notesFor(job, "jupiter").map((note) => el("li", {}, note))),
       mentionsPitches &&
-        el("button", { type: "button", className: "jv-jump", onclick: () => ctx.openHotspot("thesis") }, el("span", {}, "See the thesis and the pitches"), el("span", { attrs: { "aria-hidden": "true" } }, "→")),
+        el("button", { type: "button", className: "jv-jump", onclick: () => ctx.openHotspot("thesis") }, el("span", {}, "See the pitches"), el("span", { attrs: { "aria-hidden": "true" } }, "→")),
       alsoOnMars &&
         el("button", { type: "button", className: "jv-jump", onclick: () => ctx.travelTo("mars") }, el("span", {}, "The engineering side of this role is on Mars"), el("span", { attrs: { "aria-hidden": "true" } }, "→")),
     );
@@ -1348,77 +1349,3 @@ function renderDesk(id, body, ctx) {
   body.append(article);
 }
 
-/* ---- Callisto: the quantitative paper ---------------------------------------- */
-function renderPaper(body, ctx) {
-  const { profile } = ctx;
-  const paper = profile.publications.find((p) => /portfolio theory/i.test(p.title));
-  const studio = profile.studiohone;
-
-  const article = el("article", { className: "jv jv-paper", dataset: { moon: "callisto" } }, masthead("Jupiter", "The Paper", "Research"));
-
-  if (paper) {
-    article.append(
-      el("p", { className: "jv-dateline" }, el("span", {}, paper.venue), el("span", { className: "jv-dash", attrs: { "aria-hidden": "true" } }, "—"), el("span", {}, paper.period)),
-      el("h3", { className: "jv-role jv-role--paper" }, paper.title),
-      frontierSketch(),
-      el("p", { className: "jv-text jv-text--lead" }, paper.description),
-      el("ul", { className: "jv-tags" }, paper.tags.map((tag) => el("li", {}, tag))),
-      // The PDF opens in a new tab so the solar system stays where it is.
-      el("a", { className: "jv-cta", href: paper.url, target: "_blank", rel: "noopener noreferrer" }, el("span", {}, paper.linkLabel || "read the paper (pdf)"), el("span", { attrs: { "aria-hidden": "true" } }, "↗")),
-    );
-  }
-  if (studio) {
-    article.append(
-      el(
-        "section",
-        { className: "jv-related" },
-        el("p", { className: "jv-label" }, "A related build, one planet in"),
-        el("p", { className: "jv-related-line" }, el("strong", {}, studio.name), " — ", studio.line, "."),
-        el("button", { type: "button", className: "jv-jump", onclick: () => ctx.travelTo("mars") }, el("span", {}, `${studio.name} is on Mars`), el("span", { attrs: { "aria-hidden": "true" } }, "→")),
-      ),
-    );
-  }
-  article.append(contents("callisto", ctx));
-  body.append(article);
-}
-
-/**
- * A small abstract drawing for the paper: the textbook shape of an efficient
- * frontier with a tangent line. It has no scale and no numbers: it is the
- * idea of mean-variance optimization, not a chart of anything.
- */
-function frontierSketch() {
-  const svg = (tag, attrs, ...children) => {
-    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
-    children.forEach((c) => node.append(c));
-    return node;
-  };
-  // The curve is a sideways parabola (risk on x, return on y; SVG y grows downward).
-  const vx = 78, vy = 80; // its leftmost point: the least risky mix
-  const k = 172 / (66 * 66); // how quickly it opens to the right
-  const curveX = (y) => vx + k * (y - vy) * (y - vy);
-  const pts = [];
-  for (let y = 14; y <= 110; y += 2.4) pts.push(`${curveX(y).toFixed(1)},${y.toFixed(1)}`);
-  // The dashed line starts on the return axis and just touches the curve.
-  const fx = 34, fy = 100;
-  const u = (-(2 * (vy - fy)) - Math.sqrt(4 * (vy - fy) * (vy - fy) + (4 * (vx - fx)) / k)) / 2;
-  const ty = vy + u, tx = curveX(ty); // the touching point
-  const endY = 14, endX = fx + ((fy - endY) * (tx - fx)) / (fy - ty);
-  // A scatter of single holdings, all inside the curve.
-  const dots = [[168, 82], [196, 58], [214, 96], [238, 70], [182, 104], [258, 88], [226, 44], [150, 66]];
-  const figure = el("figure", { className: "jv-frontier", attrs: { "aria-hidden": "true" } });
-  figure.append(
-    svg(
-      "svg",
-      { viewBox: "0 0 300 124", preserveAspectRatio: "xMidYMid meet" },
-      svg("path", { class: "jv-frontier-axis", d: "M34 8 V112 H292" }),
-      svg("polyline", { class: "jv-frontier-curve", points: pts.join(" ") }),
-      svg("line", { class: "jv-frontier-tangent", x1: fx, y1: fy, x2: endX.toFixed(1), y2: endY }),
-      ...dots.map(([x, y]) => svg("rect", { class: "jv-frontier-dot", x: x - 2.5, y: y - 2.5, width: 5, height: 5 })),
-      svg("rect", { class: "jv-frontier-pick", x: (tx - 4).toFixed(1), y: (ty - 4).toFixed(1), width: 8, height: 8 }),
-    ),
-    el("figcaption", {}, el("span", {}, "return ↑"), el("span", {}, "risk →")),
-  );
-  return figure;
-}

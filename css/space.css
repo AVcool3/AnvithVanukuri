@@ -438,9 +438,10 @@ body.has-panel .title {
   border-left: 1px solid var(--paper-faint);
   transform: translateX(104%);
   visibility: hidden;
+  /* How fast a page slides in and out. Change all three numbers together. */
   transition:
-    transform 0.8s var(--ease),
-    visibility 0s 0.8s;
+    transform 0.55s var(--ease),
+    visibility 0s 0.55s;
 }
 .panel:focus {
   outline: none; /* focus is moved here by script; no ring needed on the whole panel */
@@ -448,7 +449,7 @@ body.has-panel .title {
 .panel.is-open {
   transform: none;
   visibility: visible;
-  transition: transform 0.8s var(--ease);
+  transition: transform 0.55s var(--ease);
 }
 .panel-body {
   flex: 1;

@@ -965,8 +965,8 @@ export default {
   name: "Venus",
   role: "research",
   title: "Venus",
-  kicker: "the morning star · research",
-  tagline: "An observatory above the clouds. My research lives here: two papers on double stars and a project on portfolio theory.",
+  kicker: "research",
+  tagline: "Research in orbital estimation, Bayesian methods, and portfolio optimization.",
   fonts: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,300;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Courier+Prime:wght@400;700&display=swap",
   radius: 9.5,
   tilt: 3,              // Venus barely leans (and spins backward, hence the negative autoRotate)
@@ -1148,6 +1148,7 @@ function catalogEntry(publication, number) {
       { className: "vn-card-main" },
       el("p", { className: "vn-card-meta" }, el("span", {}, publication.venue), el("span", { className: "vn-card-date" }, publication.period)),
       el("h4", { className: "vn-card-title" }, titleNodes(publication.title)),
+      publication.authors && el("p", { className: "vn-card-authors" }, publication.authors),
       el("p", { className: "vn-card-text" }, publication.description),
       publication.tags?.length && el("ul", { className: "vn-tags", attrs: { "aria-label": "Topics" } }, publication.tags.map((tag) => el("li", {}, tag))),
       readLink(publication),
@@ -1197,22 +1198,19 @@ function panelObservatory(body, ctx) {
       { className: "vn-page" },
       pageHead("Venus", "Research", "Double Stars", "Two papers: one measures pairs of stars, the other estimates the orbits they trace."),
 
-      // How the research started: the first paragraph of the "about" text.
-      el("section", { className: "vn-section" }, el("h3", { className: "vn-label" }, "How it started"), el("p", { className: "vn-dropcap" }, profile.about[0])),
+      // What the work was (data: profile.research.astronomy in js/data.js).
+      profile.research?.astronomy && el("section", { className: "vn-section" }, el("h3", { className: "vn-label" }, "Background"), el("p", { className: "vn-dropcap" }, profile.research.astronomy)),
 
       plate(PLATE_CHART, "I", "A visual double star and the orbit its companion appears to trace. A schematic, not drawn from data."),
 
       el(
         "section",
         { className: "vn-section" },
-        el("h3", { className: "vn-label" }, "Catalogue of papers"),
+        el("h3", { className: "vn-label" }, "Publications"),
         papers.map((paper, i) => catalogEntry(paper, i)),
       ),
 
-      plate(PLATE_TELESCOPE, "II", "A reflecting telescope in section, and the idea behind speckle interferometry: many very short exposures hold detail that one long, blurred exposure loses. A schematic."),
-
-      // The margin note, as a pull quote.
-      el("blockquote", { className: "vn-quote" }, el("p", {}, profile.marginNote), el("footer", {}, "from the margin of the notebook")),
+      plate(PLATE_TELESCOPE, "II", "A reflecting telescope in section. Speckle interferometry takes many very short exposures, which keep detail that one long exposure loses to atmospheric blur. A schematic."),
 
       el(
         "nav",
@@ -1236,19 +1234,19 @@ function panelBinary(body, ctx) {
 
   const figure = el("figure", { className: "vn-plate vn-plate--eyepiece" },
     el("div", { className: "vn-plate-art", html: PLATE_EYEPIECE }),
-    el("figcaption", {}, el("span", { className: "vn-plate-no" }, "Plate III."), " The view in the eyepiece, north up and east to the left. Each small mark stands for one night's measurement. A schematic, not real data."),
+    el("figcaption", {}, el("span", { className: "vn-plate-no" }, "Plate III."), " The view in the eyepiece, north up and east to the left. The small marks are illustrative points, not measured observations."),
   );
 
   body.append(
     el(
       "article",
       { className: "vn-page" },
-      pageHead("Venus", "Field notes", "A Visual Double", "Two stars so close together in the sky that it takes a telescope to split them."),
+      pageHead("Venus", "Explainer", "A Visual Double", "Two stars so close together in the sky that it takes a telescope to split them."),
 
       el(
         "section",
         { className: "vn-section" },
-        el("p", { className: "vn-dropcap" }, "Some pairs only look close: two unrelated stars that happen to line up from here. Others are true binaries, held together by gravity and circling the point they balance on. Telling the two apart, and finding the orbit of a true pair, starts with measuring where one star sits relative to the other."),
+        el("p", { className: "vn-dropcap" }, "Some pairs only look close: two unrelated stars that happen to line up from here. Others are true binaries, bound by gravity and orbiting their common center of mass. Telling the two apart, and finding the orbit of a true pair, starts with measuring where one star sits relative to the other."),
       ),
 
       figure,
@@ -1256,7 +1254,7 @@ function panelBinary(body, ctx) {
       el(
         "section",
         { className: "vn-section" },
-        el("h3", { className: "vn-label" }, "What gets written down"),
+        el("h3", { className: "vn-label" }, "Observational measurements"),
         el(
           "dl",
           { className: "vn-defs" },
@@ -1273,8 +1271,9 @@ function panelBinary(body, ctx) {
         "section",
         { className: "vn-section" },
         el("h3", { className: "vn-label" }, "Fitting an orbit"),
-        el("p", {}, "Over the years a pair collects a scatter of these measurements, made by different observers with different instruments. What we see is a tilted ellipse, flattened by our point of view. Fitting an orbit means finding the seven numbers, from the period to the tilt, whose ellipse passes closest to the measurements."),
-        el("p", {}, "A Bayesian fit keeps going after the best answer. It returns the whole range of orbits the measurements allow, which is a way of saying how far the answer can be trusted."),
+        el("p", {}, "Over the years a pair collects a scatter of these measurements, made by different observers with different instruments. What they trace is the apparent orbit: the true orbit projected onto the plane of the sky, which is a different ellipse from the physical one."),
+        el("p", {}, "Fitting an orbit means estimating seven parameters: the period (P), the time of periastron passage (T), the eccentricity (e), the semi-major axis (a), the inclination (i), the longitude of the ascending node (Ω), and the argument of periastron (ω)."),
+        el("p", {}, "A Bayesian fit returns a posterior distribution over those seven parameters instead of a single best orbit, so every estimate comes with its uncertainty."),
       ),
 
       designation && el(
@@ -1320,12 +1319,12 @@ function panelPortfolio(body, ctx) {
     el(
       "article",
       { className: "vn-page" },
-      pageHead("Venus", "Research", "Portfolio Theory", "The same habit of measurement, pointed at markets instead of stars."),
+      pageHead("Venus", "Research", "Portfolio Theory", "A class research project for MATH 285-3 at Northwestern, written with Tae Kim."),
 
       el(
         "section",
         { className: "vn-section" },
-        el("h3", { className: "vn-label" }, "Catalogue of papers, continued"),
+        el("h3", { className: "vn-label" }, "Research project"),
         papers.map((paper, i) => catalogEntry(paper, offset + i)),
       ),
 
@@ -1334,12 +1333,10 @@ function panelPortfolio(body, ctx) {
       el(
         "section",
         { className: "vn-section vn-onward" },
-        el("h3", { className: "vn-label" }, "Onward"),
-        el("p", {}, "The finance work itself is on Jupiter."),
         el(
           "nav",
           { className: "vn-jumps", attrs: { "aria-label": "Elsewhere" } },
-          jump("Travel to Jupiter", "finance", () => ctx.travelTo("jupiter")),
+          jump("Related finance work", "on Jupiter", () => ctx.travelTo("jupiter")),
           jump("Double stars", "the two papers", () => ctx.openHotspot("observatory")),
         ),
       ),

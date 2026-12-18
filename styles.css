@@ -1039,6 +1039,14 @@ main {
 .marquee:focus-within .marquee-track {
   animation-play-state: paused;
 }
+/* A short list that doesn't scroll (script.js adds .marquee--still for 3 items or fewer). */
+.marquee--still .marquee-track {
+  animation: none;
+  padding-left: 2.5rem; /* clears the small label on the left */
+}
+.marquee--still .marquee-row li:last-child::after {
+  content: none; /* no trailing dot after the last item */
+}
 .marquee-row {
   display: flex;
   align-items: baseline;

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
-      content="Anvith Vanukuri — a small solar system. Earth for philosophy, Mars for tech, Jupiter for finance, Venus for research."
+      content="Anvith Vanukuri, a Northwestern student in Mathematical Methods in the Social Sciences and Computer Science. Experience, research, projects, and investment pitches."
     />
     <meta name="theme-color" content="#04050a" />
     <title>Anvith Vanukuri</title>
@@ -100,8 +100,11 @@
         <span>Anvith Vanukuri</span>
       </a>
       <nav class="topbar-links" aria-label="Other links">
-        <!-- The same content as a plain scrolling page. core.js also sends devices without WebGL here. -->
-        <a id="plain-link" href="classic.html">plain version</a>
+        <!-- Opens the contact page from anywhere (js/core.js flies to Earth first if needed).
+             data-hotspot is the id of the marker to open. -->
+        <a id="contact-link" href="#/earth/hello" data-hotspot="hello">contact</a>
+        <!-- The same content as a normal scrolling page. core.js also sends devices without WebGL here. -->
+        <a id="plain-link" href="classic.html">classic site</a>
       </nav>
     </header>
 
@@ -135,7 +138,7 @@
     <nav id="system-nav" class="system-nav" aria-label="Planets"></nav>
 
     <noscript>
-      <p class="noscript">This version needs JavaScript. <a href="classic.html">Read the plain version instead.</a></p>
+      <p class="noscript">This version needs JavaScript. <a href="classic.html">Read the classic site instead.</a></p>
     </noscript>
 
     <script type="module" src="js/core.js"></script>

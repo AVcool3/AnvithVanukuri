@@ -38,7 +38,7 @@ body[data-planet="mars"],
   --m-amber-soft: #d9a36a; /* quieter amber for secondary labels */
   --m-rust: #ff8552; /* hot accent, used sparingly */
   --m-ink: #f6e9da; /* body text */
-  --m-dim: #b8a797; /* secondary text (still readable on the dark panel) */
+  --m-dim: #cfc0b1; /* secondary text (kept light so small labels stay readable) */
   --m-line: rgba(255, 179, 92, 0.2); /* thin rules */
   --m-line-strong: rgba(255, 179, 92, 0.42);
   --m-bg: #0d0806; /* the near-black of the consoles */

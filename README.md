@@ -28,8 +28,8 @@ Calm graphics, all drawn in code:
 
 Scrollable parts:
 
-- **Ledger** (experience) scrolls sideways — drag, arrow buttons, or arrow keys
-- **Margins** (skills / involvement) drift as slow marquee lines
+- **Experience** scrolls sideways — drag, arrow buttons, or arrow keys
+- **Skills & Activities** drift as slow marquee lines
 - every section fades up as it enters view; the thin bar at the top tracks progress
 
 All motion respects `prefers-reduced-motion`.
@@ -43,18 +43,25 @@ a component.
 
 | Section        | Edit                                      |
 | -------------- | ----------------------------------------- |
-| Hero           | `profile.name / location / program / statement`, `profile.socials` (`hero: true`) |
-| 01 Notes       | `profile.about` (array of paragraphs), `profile.marginNote` |
-| 02 Shelf       | `profile.books` (fill in a book's `take` to show your own note) |
-| 03 Questions   | `profile.readings` |
-| 04 Markets     | `profile.markets` |
-| 05 Now         | copy is in `classic.html` under `<section id="now">` |
-| 06 Ledger      | `profile.experiences` (sorted newest → oldest automatically) |
-| 07 Papers      | `profile.publications` (sorted newest first; `glyph: "stars"` or `"frontier"`) |
-| 08 Transcript  | `profile.courses` |
-| 09 Margins     | `profile.skills / activities` |
-| 10 Builds      | `profile.projects` |
-| 11 Hello       | `profile.socials` |
+| Hero              | `profile.name / location / program / statement`, `profile.socials` (`hero: true`) |
+| 01 About          | `profile.about` (array of paragraphs) |
+| 02 Reading        | `profile.books` (fill in a book's `take` to show your own note) |
+| 03 Philosophy     | `profile.readings` (`question` is the author's, `take` is your view) |
+| 04 Markets        | `profile.markets` (`thesis`, `disclaimer`, `pitches`) |
+| 05 StudioHone     | copy is in `classic.html` under `<section id="now">` |
+| 06 Experience     | `profile.experiences` (sorted newest → oldest automatically) |
+| 07 Research       | `profile.publications` (sorted newest first; `glyph: "stars"` or `"frontier"`) |
+| 08 Coursework     | `profile.courses` |
+| 09 Skills & Activities | `profile.stack`, `profile.skills`, `profile.languages`, `profile.activities` |
+| 10 Projects       | `profile.projects` |
+| 11 Contact        | `profile.socials` |
+
+The menu at the top links to seven of these; edit the `<ul id="nav-links">` list in
+`classic.html` to change which.
+
+**Writing rule for both versions:** the design is elaborate, so the words stay plain.
+State facts in your own voice; no metaphors, slogans, or invented connections between
+interests. Space-themed wording belongs in the visuals, not the copy.
 
 Colors, fonts, and spacing all live in the `:root` block at the top of `styles.css`.
 The orbit speed is `animation: orbit 48s` in `styles.css` (match the caption in `classic.html`).
@@ -70,10 +77,10 @@ two `classic.html` links in `index.html` and the `./` link in the notebook foote
 
 | Planet  | What lives there                          | Files                                             |
 | ------- | ----------------------------------------- | ------------------------------------------------- |
-| Earth   | philosophy (the tree), about me, contact  | `js/planets/earth.js`, `css/planets/earth.css`     |
-| Mars    | StudioHone, engineering roles, stack, builds | `js/planets/mars.js`, `css/planets/mars.css`    |
-| Jupiter | market thesis + pitches, finance roles on the moons | `js/planets/jupiter.js`, `css/planets/jupiter.css` |
-| Venus   | research papers                           | `js/planets/venus.js`, `css/planets/venus.css`     |
+| Earth   | philosophy, about me, contact             | `js/planets/earth.js`, `css/planets/earth.css`     |
+| Mars    | StudioHone, engineering experience, stack, projects | `js/planets/mars.js`, `css/planets/mars.css`    |
+| Jupiter | pitches and write-ups, finance roles on three moons | `js/planets/jupiter.js`, `css/planets/jupiter.css` |
+| Venus   | research papers and the portfolio project | `js/planets/venus.js`, `css/planets/venus.css`     |
 
 - `js/core.js` is the engine: sky, camera, flights between planets, markers, panels,
   the bottom nav and the URL (`#/mars/stack`). Its `SETTINGS` block at the top holds
@@ -83,7 +90,8 @@ two `classic.html` links in `index.html` and the `./` link in the notebook foote
   `body[data-planet="…"]` so one planet's look can't leak into another.
 - `docs/PLANET_GUIDE.md` explains how a planet is put together, and how to add one.
 - Which role shows on which planet is the `planets: [...]` list on each entry of
-  `profile.experiences`.
+  `profile.experiences`. If a role is on two planets, `notesOn` picks which bullets
+  each planet shows.
 - Three.js is vendored in `vendor/three/`, so there is still no build step.
 
 Handy URL switches: `?planet=mars`, `?open=stack`, `?fx=0` (no glow, faster),

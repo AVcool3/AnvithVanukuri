@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Anvith Vanukuri — Northwestern student in Mathematical Methods in the Social Sciences and Computer Science. Markets, measurement, and quiet building."
+      content="Anvith Vanukuri, a Northwestern student in Mathematical Methods in the Social Sciences and Computer Science. Experience, research, projects, and investment pitches."
     />
     <!-- Color the browser chrome on phones to match the paper / charcoal backgrounds. -->
     <meta name="theme-color" content="#f3eee4" media="(prefers-color-scheme: light)" />
@@ -62,17 +62,15 @@
         </button>
 
         <ul id="nav-links" class="nav-links">
-          <li><a href="#notes"><small>01</small> Notes</a></li>
-          <li><a href="#shelf"><small>02</small> Shelf</a></li>
-          <li><a href="#questions"><small>03</small> Questions</a></li>
-          <li><a href="#markets"><small>04</small> Markets</a></li>
-          <li><a href="#now"><small>05</small> Now</a></li>
-          <li><a href="#ledger"><small>06</small> Ledger</a></li>
-          <li><a href="#papers"><small>07</small> Papers</a></li>
-          <li><a href="#transcript"><small>08</small> Transcript</a></li>
-          <li><a href="#margins"><small>09</small> Margins</a></li>
-          <li><a href="#builds"><small>10</small> Builds</a></li>
-          <li><a href="#hello"><small>11</small> Hello</a></li>
+          <!-- The main sections. The others (Reading, Coursework, Skills, Projects)
+               are still on the page; add a line here to put one back in the menu. -->
+          <li><a href="#notes">About</a></li>
+          <li><a href="#ledger">Experience</a></li>
+          <li><a href="#now">StudioHone</a></li>
+          <li><a href="#papers">Research</a></li>
+          <li><a href="#markets">Markets</a></li>
+          <li><a href="#questions">Philosophy</a></li>
+          <li><a href="#hello">Contact</a></li>
         </ul>
       </nav>
     </header>
@@ -152,7 +150,7 @@
           </svg>
           <figcaption class="mono orbit-caption">
             <span>WDS 21555+1053</span>
-            <span>period · 48 s</span>
+            <span>illustration, not to scale</span>
           </figcaption>
         </figure>
 
@@ -172,17 +170,11 @@
       <section id="notes" class="section" aria-labelledby="notes-title">
         <header class="section-head">
           <span class="section-index mono">01</span>
-          <h2 id="notes-title">Notes</h2>
+          <h2 id="notes-title">About</h2>
         </header>
 
         <div class="prose-with-margin">
           <div id="about-text" class="prose reveal"></div>
-          <aside class="margin-note reveal" aria-label="Margin note">
-            <p id="margin-note-text">
-              A rough rule I keep coming back to: the interesting part is rarely the model.
-              It's deciding what to measure and how much to trust it.
-            </p>
-          </aside>
         </div>
       </section>
 
@@ -197,8 +189,7 @@
       <section id="shelf" class="section" aria-labelledby="shelf-title">
         <header class="section-head">
           <span class="section-index mono">02</span>
-          <h2 id="shelf-title">Shelf</h2>
-          <p class="section-sub">Books that changed how I think.</p>
+          <h2 id="shelf-title">Reading</h2>
         </header>
         <dl id="book-list" class="transcript reveal"></dl>
       </section>
@@ -213,8 +204,8 @@
       <section id="questions" class="section" aria-labelledby="questions-title">
         <header class="section-head">
           <span class="section-index mono">03</span>
-          <h2 id="questions-title">Questions</h2>
-          <p class="section-sub">On dharma and the problem of evil: what each paper asks, and my answer.</p>
+          <h2 id="questions-title">Philosophy</h2>
+          <p class="section-sub">What each author asks, and my own view.</p>
         </header>
         <ol id="reading-list" class="paper-list"></ol>
       </section>
@@ -233,6 +224,8 @@
           <p id="market-thesis" class="section-sub"></p>
         </header>
         <ul id="pitch-list" class="build-list"></ul>
+        <!-- Small print under the pitches: profile.markets.disclaimer in js/data.js -->
+        <p id="market-disclaimer" class="section-sub reveal"></p>
       </section>
 
       <!--
@@ -246,7 +239,7 @@
       <section id="now" class="section" aria-labelledby="now-title">
         <header class="section-head">
           <span class="section-index mono">05</span>
-          <h2 id="now-title">Now</h2>
+          <h2 id="now-title">StudioHone</h2>
         </header>
 
         <div class="feature">
@@ -254,25 +247,24 @@
             <p class="mono feature-label">
               <a href="https://studiohone.com" target="_blank" rel="noopener noreferrer">studiohone.com</a>
             </p>
-            <h3 class="feature-title">From opinion to position.</h3>
+            <h3 class="feature-title">A portfolio optimization engine.</h3>
             <p>
-              StudioHone turns an investment opinion into a disciplined position size. You answer
-              a handful of either-or questions to pin down a personal risk-aversion tier, state
-              what you believe about a company — target, timeframe, confidence — and get back exact
-              buy and sell weights with the reasoning for each one.
+              You answer a set of either-or questions that place you in a risk-aversion tier,
+              state your view on a company (target, timeframe, confidence), and get back buy
+              and sell weights with the reasoning for each one.
             </p>
             <p>
-              It blends your views with market equilibrium (Black-Litterman underneath), returns
-              hedge guidance alongside the trades, and runs only against demo portfolios or Alpaca
-              paper accounts. It can't move real money, on purpose.
+              It combines your views with market equilibrium using Black-Litterman, returns hedge
+              guidance alongside the trades, and runs only against demo portfolios or Alpaca paper
+              accounts. It does not move real money.
             </p>
 
             <!-- Four short facts. Edit in the HTML directly; they're copy, not data. -->
             <dl class="fact-list">
               <div><dt class="mono">input</dt><dd>risk tier + company views</dd></div>
               <div><dt class="mono">output</dt><dd>position weights + reasoning</dd></div>
-              <div><dt class="mono">model</dt><dd>mean-variance, equilibrium-anchored</dd></div>
-              <div><dt class="mono">money</dt><dd>paper only</dd></div>
+              <div><dt class="mono">model</dt><dd>Black-Litterman + constrained mean-variance</dd></div>
+              <div><dt class="mono">execution</dt><dd>paper trading</dd></div>
             </dl>
 
             <a class="text-link" href="https://studiohone.com" target="_blank" rel="noopener noreferrer">
@@ -346,8 +338,8 @@
       <section id="ledger" class="section section--wide" aria-labelledby="ledger-title">
         <header class="section-head">
           <span class="section-index mono">06</span>
-          <h2 id="ledger-title">Ledger</h2>
-          <p class="section-sub">Roles and involvement, newest first. Scroll sideways.</p>
+          <h2 id="ledger-title">Experience</h2>
+          <p class="section-sub">Newest first. Scroll sideways.</p>
           <div class="track-controls" aria-hidden="true">
             <button type="button" class="track-btn" data-track-prev aria-label="Scroll back">&larr;</button>
             <button type="button" class="track-btn" data-track-next aria-label="Scroll forward">&rarr;</button>
@@ -372,8 +364,8 @@
       <section id="papers" class="section" aria-labelledby="papers-title">
         <header class="section-head">
           <span class="section-index mono">07</span>
-          <h2 id="papers-title">Papers</h2>
-          <p class="section-sub">Things I've written down carefully enough to publish.</p>
+          <h2 id="papers-title">Research</h2>
+          <p class="section-sub">Two published papers and a class research project.</p>
         </header>
         <ol id="publication-list" class="paper-list"></ol>
       </section>
@@ -388,8 +380,7 @@
       <section id="transcript" class="section" aria-labelledby="transcript-title">
         <header class="section-head">
           <span class="section-index mono">08</span>
-          <h2 id="transcript-title">Transcript</h2>
-          <p class="section-sub">Selected coursework.</p>
+          <h2 id="transcript-title">Coursework</h2>
         </header>
         <dl id="course-list" class="transcript reveal"></dl>
       </section>
@@ -405,8 +396,7 @@
       <section id="margins" class="section section--wide" aria-labelledby="margins-title">
         <header class="section-head">
           <span class="section-index mono">09</span>
-          <h2 id="margins-title">Margins</h2>
-          <p class="section-sub">Tools and involvement.</p>
+          <h2 id="margins-title">Skills &amp; Activities</h2>
         </header>
         <div id="marquee-list" class="marquees"></div>
       </section>
@@ -420,8 +410,7 @@
       <section id="builds" class="section" aria-labelledby="builds-title">
         <header class="section-head">
           <span class="section-index mono">10</span>
-          <h2 id="builds-title">Builds</h2>
-          <p class="section-sub">Code, mostly in progress.</p>
+          <h2 id="builds-title">Projects</h2>
         </header>
         <ul id="project-list" class="build-list"></ul>
       </section>
@@ -435,13 +424,10 @@
       <section id="hello" class="section section--closing" aria-labelledby="hello-title">
         <header class="section-head">
           <span class="section-index mono">11</span>
-          <h2 id="hello-title">Hello</h2>
+          <h2 id="hello-title">Contact</h2>
         </header>
         <div class="closing reveal">
-          <p class="closing-line">
-            If you're working on markets, measurement, or something you can't quite explain yet,
-            I'd like to hear about it.
-          </p>
+          <p class="closing-line">Email is the best way to reach me.</p>
           <ul id="contact-links" class="contact-list"></ul>
         </div>
       </section>

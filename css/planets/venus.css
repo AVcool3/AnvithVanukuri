@@ -520,6 +520,14 @@ body[data-planet="venus"] .title-tagline {
   text-transform: uppercase;
   color: var(--vn-ink-soft);
 }
+/* The author list under a paper's title. */
+.panel[data-planet="venus"] .vn-card-authors {
+  margin: -0.25rem 0 0.6rem;
+  font-family: var(--vn-body, inherit);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--vn-ink-soft);
+}
 .panel[data-planet="venus"] .vn-card-date {
   color: var(--vn-rubric);
 }

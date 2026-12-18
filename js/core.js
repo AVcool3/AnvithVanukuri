@@ -60,8 +60,8 @@ const KM_PER_AU = 149.6e6;
 
 const FOV = 36; // camera field of view in degrees
 const VIEW_DIR = new THREE.Vector3(0, 0.2, 1).normalize(); // from a planet toward the camera
-const TRAVEL_SECONDS = 3.4;
-const FOCUS_SECONDS = 1.15; // planet turning to bring a marker into view
+const TRAVEL_SECONDS = 2.8; // flight between planets
+const FOCUS_SECONDS = 0.85; // planet turning to bring a marker into view
 const DEFAULT_FOCUS_ANGLE = 46; // how far up the globe a focused marker sits (degrees)
 const DEFAULT_FOCUS_ZOOM = 0.6; // camera distance when focused, as a fraction of the home distance
 
@@ -90,6 +90,7 @@ const dom = {
   hint: $("hint"),
   wordmark: $("wordmark"),
   plainLink: $("plain-link"),
+  contactLink: $("contact-link"),
 };
 
 /* ==========================================================================
@@ -898,6 +899,14 @@ dom.wordmark.addEventListener("click", (event) => {
   event.preventDefault();
   if (current.def.id === HOME) closePanel();
   else travelTo(HOME);
+});
+
+// "contact" in the top bar: fly home if needed, then open the contact page.
+// Which marker it opens is the link's data-hotspot attribute in index.html.
+dom.contactLink?.addEventListener("click", async (event) => {
+  event.preventDefault();
+  if (current.def.id !== HOME) await travelTo(HOME);
+  openHotspot(dom.contactLink.dataset.hotspot);
 });
 
 window.addEventListener("keydown", (event) => {
