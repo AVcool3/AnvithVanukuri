@@ -113,8 +113,10 @@ function renderShelf() {
         el(
           "dd",
           {},
+          // `idea` (a one-line description) and `take` (your note) are optional:
+          // add either to a book in js/data.js and it shows here.
           book.idea,
-          book.take && el("em", {}, ` ${book.take}`),
+          book.take && el("em", {}, `${book.idea ? " " : ""}${book.take}`),
           el("small", {}, `${book.by} · ${book.theme}`),
         ),
       ),

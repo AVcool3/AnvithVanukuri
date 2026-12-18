@@ -32,16 +32,17 @@ export const profile = {
   marginNote:
     "A rough rule I keep coming back to: the interesting part is rarely the model. It's deciding what to measure and how much to trust it.",
 
-  // "02 · Shelf". One row per book. `idea` is what stuck with you;
-  // `take` is an optional personal note shown underneath ("" hides it).
+  // "02 · Shelf". One row per book: title, author, theme.
+  // `take` is an optional personal note ("" hides it). To show a one-line
+  // description on a book, add `idea: "..."` to it; both versions pick it up.
   books: [
-    { title: "Bhagavad Gita", by: "attributed to Vyasa", theme: "dharma", idea: "Krishna tells Arjuna to do his duty and let go of what the results will be. You owe the world your action, not the outcome you were hoping for.", take: "" },
-    { title: "Inferno", by: "Dante Alighieri · c. 1320", theme: "justice", idea: "In Dante's hell every punishment mirrors its sin. The sin itself becomes permanent; nothing is added from outside.", take: "" },
-    { title: "Caste", by: "Isabel Wilkerson · 2020", theme: "society", idea: "American racism works like a caste system: a hidden ranking that people enforce without ever being told to.", take: "" },
-    { title: "Gang Leader for a Day", by: "Sudhir Venkatesh · 2008", theme: "society", idea: "A sociology student spends years inside a Chicago gang and finds an economy with its own taxes, management, and rules.", take: "" },
-    { title: "The Courage to Be Disliked", by: "Ichiro Kishimi & Fumitake Koga · 2013", theme: "self", idea: "Your past doesn't decide who you are. Being free means accepting that some people won't like you for it.", take: "" },
-    { title: "The Physics of Wall Street", by: "James Owen Weatherall · 2013", theme: "markets", idea: "Physicists' models changed finance. They break when people forget what the models assume.", take: "" },
-    { title: "The Beginning of Infinity", by: "David Deutsch · 2011", theme: "knowledge", idea: "Progress comes from good explanations, ones that are hard to vary, and there's no limit to how far that can go.", take: "" },
+    { title: "Bhagavad Gita", by: "attributed to Vyasa", theme: "dharma", take: "" },
+    { title: "Inferno", by: "Dante Alighieri · c. 1320", theme: "justice", take: "" },
+    { title: "Caste", by: "Isabel Wilkerson · 2020", theme: "society", take: "" },
+    { title: "Gang Leader for a Day", by: "Sudhir Venkatesh · 2008", theme: "society", take: "" },
+    { title: "The Courage to Be Disliked", by: "Ichiro Kishimi & Fumitake Koga · 2013", theme: "self", take: "" },
+    { title: "The Physics of Wall Street", by: "James Owen Weatherall · 2013", theme: "markets", take: "" },
+    { title: "The Beginning of Infinity", by: "David Deutsch · 2011", theme: "knowledge", take: "" },
   ],
 
   // "03 · Questions". Philosophy papers: the central question + your answer.
@@ -171,17 +172,6 @@ export const profile = {
       notes: [
         "Built a FastAPI/Git revision-history viewer with REST endpoints for commit metadata and code diffs, for inspecting PLC code changes.",
         "Built the company website and supported technical demos of manufacturing SaaS workflows, helping secure the company's first Fortune 500 client.",
-      ],
-    },
-    {
-      role: "President",
-      organization: "ISBE Arch Startup Group",
-      planets: ["earth"],
-      location: "Evanston, IL",
-      period: "October 2025 – Present",
-      notes: [
-        "Lead a 30-member entrepreneurship organization, presenting market sizing and competitive analysis for 13 tech and AI projects.",
-        "Supported teams that collectively reached $3.1M in funding arrangements and acquisitions.",
       ],
     },
   ],

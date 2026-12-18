@@ -390,8 +390,9 @@ export default {
     const hotspots = [
       {
         id: "philosophy",
+        // `hint` is an optional second line on the marker. Left out on purpose:
+        // markers say what's inside, not what the scenery is called.
         label: "Philosophy",
-        hint: "the great tree",
         anchor: treeAnchor,
         object: tree.clickTarget,
         focusAngle: 58, // the tree stands tall on the horizon
@@ -401,7 +402,6 @@ export default {
       {
         id: "about",
         label: "About me",
-        hint: "the cabin",
         anchor: cabinAnchor,
         object: cabin.clickTarget,
         focusAngle: 50,
@@ -411,7 +411,6 @@ export default {
       {
         id: "hello",
         label: "Say hello",
-        hint: "the lighthouse",
         anchor: lighthouseAnchor,
         object: lighthouse.clickTarget,
         focusAngle: 52,
@@ -1440,7 +1439,8 @@ function philosophyPanel(body, ctx) {
         el("p", { className: "lb-leaf-theme" }, book.theme),
         el("h4", { className: "lb-leaf-title" }, book.title),
         el("p", { className: "lb-leaf-by" }, book.by),
-        el("p", { className: "lb-leaf-idea" }, book.idea),
+        // Optional one-line description: add `idea: "..."` to a book in js/data.js to show it.
+        book.idea && el("p", { className: "lb-leaf-idea" }, book.idea),
         book.take && el("p", { className: "lb-answer" }, el("span", { className: "lb-answer-label" }, "my note"), el("span", { className: "lb-answer-text" }, book.take)),
       ),
     ),
@@ -1452,7 +1452,7 @@ function philosophyPanel(body, ctx) {
     el("article", { className: "leafbook" },
       el("header", { className: "lb-head" },
         leafMark("lb-ornament"),
-        el("p", { className: "lb-kicker" }, "Earth · under the great tree"),
+        el("p", { className: "lb-kicker" }, "Earth"),
         el("h2", { className: "lb-title" }, "Philosophy"),
         el("p", { className: "lb-sub" }, `${capital(countWord(readings.length))} questions at the root, ${countWord(books.length)} books in the leaves.`),
       ),
@@ -1535,7 +1535,7 @@ function aboutPanel(body, ctx) {
   body.append(
     el("article", { className: "fieldnotes" },
       el("header", { className: "fn-head" },
-        el("p", { className: "fn-kicker" }, "Earth · the cabin under the tree"),
+        el("p", { className: "fn-kicker" }, "Earth"),
         el("h2", { className: "fn-title" }, "About me"),
         el("p", { className: "fn-where" }, `${p.location} · ${p.program}`),
       ),
@@ -1602,7 +1602,7 @@ function helloPanel(body, ctx) {
   body.append(
     el("article", { className: "postcard" },
       el("header", { className: "pc-head" },
-        el("p", { className: "pc-kicker" }, "Earth · the lighthouse"),
+        el("p", { className: "pc-kicker" }, "Earth"),
         el("h2", { className: "pc-title" }, "Say hello"),
       ),
       el("div", { className: "pc-card" },

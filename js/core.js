@@ -980,6 +980,9 @@ async function boot() {
   await ensureBuilt(current);
   current.api?.onEnter?.();
   snapCamera();
+  // The loading screen types the name (inline script in index.html). Let it
+  // finish before fading, but never wait more than 3 seconds for it.
+  await Promise.race([window.__typedName, new Promise((r) => setTimeout(r, 3000))]);
   document.body.classList.remove("is-loading");
   dom.loader.setAttribute("aria-hidden", "true");
   if (want.hotspot) openHotspot(want.hotspot, { quiet: true });

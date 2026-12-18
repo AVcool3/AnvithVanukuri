@@ -826,12 +826,18 @@ export default {
     });
 
     /* ---- hotspots ---- */
-    const moonHints = { io: "Equi · upcoming", europa: "InPlay Global", ganymede: "Balyasny", callisto: "the paper" };
+    // What each moon's marker says: the thing inside, not the moon's name.
+    // `hint` is an optional small second line (only used for "upcoming").
+    const moonLabels = {
+      io: { label: "Equi", hint: "upcoming" },
+      europa: { label: "InPlay Global" },
+      ganymede: { label: "Balyasny" },
+      callisto: { label: "Portfolio paper" },
+    };
     const hotspots = [
       {
         id: "thesis",
-        label: "Great Red Spot",
-        hint: "thesis + pitches",
+        label: "Thesis + pitches",
         anchor: spotAnchor,
         object: spotTarget,
         kind: "surface",
@@ -842,8 +848,8 @@ export default {
       },
       ...moons.map((moon) => ({
         id: moon.def.id,
-        label: moon.def.name,
-        hint: moonHints[moon.def.id],
+        label: moonLabels[moon.def.id].label,
+        hint: moonLabels[moon.def.id].hint,
         anchor: moon.anchor,
         object: moon.target,
         kind: "orbit",
@@ -1097,37 +1103,18 @@ export default {
    Each function fills the panel with DOM built from `profile` (js/data.js).
    Class names all start with "jv-" and are styled in css/planets/jupiter.css.
 
-   The only words written here are interface labels ("The blotter", "Filed")
-   and general facts about the moons. Everything about you is read from the
+   The only words written here are interface labels ("The blotter", "Filed").
+   Everything about you is read from the
    data, so editing js/data.js is all it takes to change a panel.
    ========================================================================== */
 
-// Which experience each moon shows (matched against `organization` in the data),
-// plus a true line or two about the moon itself.
+// Which experience each moon shows (matched against `organization` in js/data.js).
+// To move a role to a different moon, swap the names here.
 const MOON_NOTES = {
-  io: {
-    organization: "Equi",
-    numeral: "I",
-    orbit: "1.77 days",
-    about: "The most volcanically active world in the solar system: hundreds of volcanoes, some throwing sulfur hundreds of kilometres into space. It is the innermost of Jupiter's four large moons.",
-  },
-  europa: {
-    organization: "InPlay Global",
-    numeral: "II",
-    orbit: "3.55 days",
-    about: "A shell of ice, cracked into long rust-colored lines, floating on a salt-water ocean that holds more water than all of Earth's seas. One lap of Jupiter takes it twice as long as Io.",
-  },
-  ganymede: {
-    organization: "Balyasny Asset Management",
-    numeral: "III",
-    orbit: "7.15 days",
-    about: "The largest moon in the solar system, bigger than the planet Mercury, and the only moon known to have a magnetic field of its own.",
-  },
-  callisto: {
-    numeral: "IV",
-    orbit: "16.69 days",
-    about: "The outermost of the four and the most heavily cratered surface known: dark, old, and almost unchanged for four billion years. A long record, kept at a distance.",
-  },
+  io: { organization: "Equi" },
+  europa: { organization: "InPlay Global" },
+  ganymede: { organization: "Balyasny Asset Management" },
+  callisto: {}, // the portfolio-theory paper (see renderPaper)
 };
 
 // How each kind of pitch is marked. Long and short differ by glyph and label, not only by color.
@@ -1151,12 +1138,12 @@ function masthead(left, title, right) {
   );
 }
 
-/** "Elsewhere on Jupiter": a row of buttons to the other markers, so nobody has to chase a moon. */
+/** "Elsewhere on Jupiter": a row of buttons to the other markers, so nobody has to chase a moon. Named by what is inside. */
 function contents(currentId, ctx) {
   const items = [
-    { id: "thesis", name: "Great Red Spot", what: "thesis + pitches" },
-    ...["io", "europa", "ganymede"].map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1), what: MOON_NOTES[id].organization })),
-    { id: "callisto", name: "Callisto", what: "the paper" },
+    { id: "thesis", name: "Thesis + pitches" },
+    ...["io", "europa", "ganymede"].map((id) => ({ id, name: MOON_NOTES[id].organization })),
+    { id: "callisto", name: "Portfolio paper" },
   ];
   return el(
     "nav",
@@ -1173,7 +1160,6 @@ function contents(currentId, ctx) {
             "button",
             { type: "button", className: "jv-contents-item", attrs: item.id === currentId ? { "aria-current": "true", disabled: "" } : {}, onclick: () => ctx.openHotspot(item.id) },
             el("strong", {}, item.name),
-            el("span", {}, item.what),
           ),
         ),
       ),
@@ -1282,7 +1268,7 @@ function renderThesis(body, ctx) {
     el(
       "article",
       { className: "jv jv-thesis" },
-      masthead("Jupiter · 22° south", "The Great Red Spot", "Markets"),
+      masthead("Jupiter", "Markets", "Thesis + pitches"),
       tape,
       el("p", { className: "jv-label" }, "Thesis"),
       el("p", { className: "jv-lead" }, emphasize(lead, [["the headline", "jv-mark-headline"], ["what's actually locked in", "jv-mark-firm"]])),
@@ -1333,10 +1319,9 @@ function renderThesis(body, ctx) {
 function renderDesk(id, body, ctx) {
   const { profile } = ctx;
   const moon = MOON_NOTES[id];
-  const name = id[0].toUpperCase() + id.slice(1);
   const job = profile.experiences.find((x) => x.organization === moon.organization && x.planets?.includes("jupiter"));
 
-  const article = el("article", { className: "jv jv-desk", dataset: { moon: id } }, masthead(`Jupiter ${moon.numeral}`, name, `One orbit · ${moon.orbit}`));
+  const article = el("article", { className: "jv jv-desk", dataset: { moon: id } }, masthead("Jupiter", job ? job.organization : "Experience", "Experience"));
 
   if (!job) {
     article.append(el("p", { className: "jv-text" }, "Nothing is filed here yet."));
@@ -1351,27 +1336,25 @@ function renderDesk(id, body, ctx) {
       // Dateline, the way a wire story opens: PLACE — DATE.
       el("p", { className: "jv-dateline" }, el("span", {}, job.location), el("span", { className: "jv-dash", attrs: { "aria-hidden": "true" } }, "—"), el("span", {}, job.period), job.upcoming && el("span", { className: "jv-stamp" }, "Upcoming")),
       el("h3", { className: "jv-role" }, job.role),
-      el("p", { className: "jv-org" }, job.organization),
       el("ol", { className: "jv-notes" }, job.notes.map((note) => el("li", {}, note))),
       mentionsPitches &&
-        el("button", { type: "button", className: "jv-jump", onclick: () => ctx.openHotspot("thesis") }, el("span", {}, "The pitches themselves are in the Great Red Spot"), el("span", { attrs: { "aria-hidden": "true" } }, "→")),
+        el("button", { type: "button", className: "jv-jump", onclick: () => ctx.openHotspot("thesis") }, el("span", {}, "See the thesis and the pitches"), el("span", { attrs: { "aria-hidden": "true" } }, "→")),
       alsoOnMars &&
         el("button", { type: "button", className: "jv-jump", onclick: () => ctx.travelTo("mars") }, el("span", {}, "The engineering side of this role is on Mars"), el("span", { attrs: { "aria-hidden": "true" } }, "→")),
     );
   }
 
-  article.append(el("aside", { className: "jv-moon" }, el("p", { className: "jv-label" }, `About ${name}`), el("p", {}, moon.about)), contents(id, ctx));
+  article.append(contents(id, ctx));
   body.append(article);
 }
 
 /* ---- Callisto: the quantitative paper ---------------------------------------- */
 function renderPaper(body, ctx) {
   const { profile } = ctx;
-  const moon = MOON_NOTES.callisto;
   const paper = profile.publications.find((p) => /portfolio theory/i.test(p.title));
   const studio = profile.studiohone;
 
-  const article = el("article", { className: "jv jv-paper", dataset: { moon: "callisto" } }, masthead(`Jupiter ${moon.numeral}`, "Callisto", `One orbit · ${moon.orbit}`));
+  const article = el("article", { className: "jv jv-paper", dataset: { moon: "callisto" } }, masthead("Jupiter", "The Paper", "Research"));
 
   if (paper) {
     article.append(
@@ -1395,7 +1378,7 @@ function renderPaper(body, ctx) {
       ),
     );
   }
-  article.append(el("aside", { className: "jv-moon" }, el("p", { className: "jv-label" }, "About Callisto"), el("p", {}, moon.about)), contents("callisto", ctx));
+  article.append(contents("callisto", ctx));
   body.append(article);
 }
 

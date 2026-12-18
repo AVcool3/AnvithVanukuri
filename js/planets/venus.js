@@ -1028,8 +1028,9 @@ export default {
     const hotspots = [
       {
         id: "observatory",
+        // `hint` is an optional second line on the marker. Left out on purpose:
+        // markers say what's inside, not what the scenery is called.
         label: "Double stars",
-        hint: "the observatory",
         anchor: observatory.anchor,
         object: observatory.ship,
         focusAngle: 55,
@@ -1039,7 +1040,6 @@ export default {
       {
         id: "binary",
         label: "A visual double",
-        hint: "what the telescope sees",
         anchor: stars.anchor,
         object: stars.hit,
         kind: "orbit",
@@ -1048,7 +1048,6 @@ export default {
       {
         id: "portfolio",
         label: "Portfolio theory",
-        hint: "the survey balloon",
         anchor: balloon.anchor,
         object: balloon.craft,
         focusAngle: 52,
@@ -1196,7 +1195,7 @@ function panelObservatory(body, ctx) {
     el(
       "article",
       { className: "vn-page" },
-      pageHead("Observatory logbook", "Venus · above the clouds", "Double Stars", "Two papers: one measures pairs of stars, the other estimates the orbits they trace."),
+      pageHead("Venus", "Research", "Double Stars", "Two papers: one measures pairs of stars, the other estimates the orbits they trace."),
 
       // How the research started: the first paragraph of the "about" text.
       el("section", { className: "vn-section" }, el("h3", { className: "vn-label" }, "How it started"), el("p", { className: "vn-dropcap" }, profile.about[0])),
@@ -1219,7 +1218,7 @@ function panelObservatory(body, ctx) {
         "nav",
         { className: "vn-jumps", attrs: { "aria-label": "More on Venus" } },
         jump("The double star", "what is being measured", () => ctx.openHotspot("binary")),
-        jump("Portfolio theory", "the survey balloon", () => ctx.openHotspot("portfolio")),
+        jump("Portfolio theory", "the project", () => ctx.openHotspot("portfolio")),
       ),
     ),
   );
@@ -1244,7 +1243,7 @@ function panelBinary(body, ctx) {
     el(
       "article",
       { className: "vn-page" },
-      pageHead("Field notes", "what the telescope sees", "A Visual Double", "Two stars so close together in the sky that it takes a telescope to split them."),
+      pageHead("Venus", "Field notes", "A Visual Double", "Two stars so close together in the sky that it takes a telescope to split them."),
 
       el(
         "section",
@@ -1289,7 +1288,7 @@ function panelBinary(body, ctx) {
       el(
         "nav",
         { className: "vn-jumps", attrs: { "aria-label": "More on Venus" } },
-        jump("The papers", "in the observatory", () => ctx.openHotspot("observatory")),
+        jump("Double stars", "the two papers", () => ctx.openHotspot("observatory")),
       ),
     ),
   );
@@ -1321,7 +1320,7 @@ function panelPortfolio(body, ctx) {
     el(
       "article",
       { className: "vn-page" },
-      pageHead("Survey balloon", "instrument ledger", "Portfolio Theory", "The same habit of measurement, pointed at markets instead of stars."),
+      pageHead("Venus", "Research", "Portfolio Theory", "The same habit of measurement, pointed at markets instead of stars."),
 
       el(
         "section",
@@ -1341,7 +1340,7 @@ function panelPortfolio(body, ctx) {
           "nav",
           { className: "vn-jumps", attrs: { "aria-label": "Elsewhere" } },
           jump("Travel to Jupiter", "finance", () => ctx.travelTo("jupiter")),
-          jump("Double stars", "the observatory", () => ctx.openHotspot("observatory")),
+          jump("Double stars", "the two papers", () => ctx.openHotspot("observatory")),
         ),
       ),
     ),

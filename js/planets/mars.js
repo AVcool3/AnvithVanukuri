@@ -1252,8 +1252,9 @@ export default {
     const hotspots = [
       {
         id: "studiohone",
+        // `hint` is an optional second line on the marker. Left out on purpose:
+        // markers say what's inside, not what the scenery is called.
         label: "StudioHone",
-        hint: "the lab",
         anchor: anchorOver(habitatSite, 1.55),
         object: hitBox(habitatSite, 3.2, 1.3, 2.6, 0.5, 0.5, 0.1),
         focusAngle: 52,
@@ -1265,7 +1266,6 @@ export default {
       {
         id: "fieldwork",
         label: "Field work",
-        hint: "rover logs",
         anchor: roverAnchor,
         object: roverHit,
         focusAngle: 50,
@@ -1277,7 +1277,6 @@ export default {
       {
         id: "stack",
         label: "Stack",
-        hint: "comms array",
         anchor: anchorOver(commsSite, 2.35),
         object: hitBox(commsSite, 2.2, 2.4, 2.0, 1.1),
         focusAngle: 54,
@@ -1289,7 +1288,6 @@ export default {
       {
         id: "builds",
         label: "Builds",
-        hint: "launch pad",
         anchor: anchorOver(padSite, 3.35),
         object: hitBox(padSite, 2.2, 3.0, 2.2, 1.5),
         focusAngle: 58,

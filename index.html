@@ -54,9 +54,44 @@
 
     <!-- Shown until the first planet is built. -->
     <div id="loader" class="loader">
-      <span class="loader-orbit" aria-hidden="true"></span>
-      <span class="loader-text">charting the system</span>
+      <!-- The name is typed into this span by the small script below.
+           To change what gets typed, edit data-text. -->
+      <p class="loader-name" aria-label="Anvith Vanukuri">
+        <!-- An invisible copy of the full name holds the space, so the letters
+             type from left to right in place and the line doesn't slide around. -->
+        <span id="loader-sizer" class="loader-sizer" aria-hidden="true"></span>
+        <span class="loader-line" aria-hidden="true"><span id="loader-typed" data-text="Anvith Vanukuri"></span><span class="loader-caret"></span></span>
+      </p>
     </div>
+    <script>
+      /* LOADING SCREEN: type the name one letter at a time.
+         This is a plain inline script (not a module) so it starts at once,
+         while the 3D code is still downloading. js/core.js waits for
+         window.__typedName before it fades the loading screen out, so the
+         name always finishes.
+         - MS_PER_LETTER: typing speed (bigger = slower).
+         - HOLD_MS: how long the finished name stays before the fade. */
+      (function () {
+        var MS_PER_LETTER = 75;
+        var HOLD_MS = 350;
+        var node = document.getElementById("loader-typed");
+        var text = node.getAttribute("data-text");
+        document.getElementById("loader-sizer").textContent = text;
+        var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]still=1/.test(location.search);
+        window.__typedName = new Promise(function (done) {
+          if (still) {
+            node.textContent = text; // no animation: show the whole name
+            return done();
+          }
+          var i = 0;
+          (function next() {
+            node.textContent = text.slice(0, i);
+            if (i++ < text.length) setTimeout(next, MS_PER_LETTER);
+            else setTimeout(done, HOLD_MS);
+          })();
+        });
+      })();
+    </script>
 
     <!-- Top bar -->
     <header class="topbar">

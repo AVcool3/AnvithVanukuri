@@ -116,28 +116,40 @@ a {
 body.is-loading .loader {
   opacity: 1;
 }
-.loader-orbit {
-  width: 3.2rem;
-  height: 3.2rem;
-  border: 1px solid var(--paper-faint);
-  border-radius: 50%;
+/* The name being typed (the letters are added by the inline script in index.html). */
+.loader-name {
+  margin: 0;
+  min-height: 1.2em; /* keeps the caret in place before the first letter */
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2rem, 7vw, 4.2rem);
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--paper);
+  white-space: nowrap;
   position: relative;
-  animation: loader-spin 2.4s linear infinite;
 }
-.loader-orbit::after {
-  content: "";
+.loader-sizer {
+  visibility: hidden; /* takes up the full name's width, shows nothing */
+}
+.loader-line {
   position: absolute;
-  top: -4px;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  margin-left: -3.5px;
-  border-radius: 50%;
-  background: var(--paper);
+  left: 0;
+  top: 0;
 }
-@keyframes loader-spin {
-  to {
-    transform: rotate(360deg);
+/* The blinking typing cursor. */
+.loader-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 0.12em;
+  vertical-align: -0.08em;
+  background: var(--accent);
+  animation: loader-blink 0.9s steps(1) infinite;
+}
+@keyframes loader-blink {
+  50% {
+    opacity: 0;
   }
 }
 
@@ -206,8 +218,14 @@ body.is-traveling .wordmark {
   gap: 1.4rem;
   text-transform: lowercase;
 }
-body.has-panel .topbar-links {
+/* While a panel is open, the top-right links are hidden AND switched off.
+   `visibility: hidden` matters: these links sit above the panel, right where
+   its X button is, and `.topbar a { pointer-events: auto }` above would keep an
+   invisible link clickable (clicking the X used to open the plain version). */
+body.has-panel .topbar-links,
+body.has-panel .topbar-links a {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 
